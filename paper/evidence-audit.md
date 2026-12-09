@@ -6,11 +6,12 @@ Purpose: establish, before any prose is written, exactly which datasets, backbon
 training settings and numbers exist in this repository, so that a manuscript submitted to
 *Computers and Electronics in Agriculture* (CEA) contains no fabricated result.
 
-Target-journal note: this audit was begun for *计算机工程与应用* (JCEA) and re-targeted to
-*Computers and Electronics in Agriculture* (Elsevier, ISSN 0168-1699). Section 9 records what
-CEA's format requires and what our evidence is missing for it; §9.1 is the requirement-by-
-requirement table. The audit content itself is journal-independent: the same evidence base
-supports or fails to support a submission to either venue.
+Target-journal note: this audit was begun for *计算机工程与应用* (JCEA), re-targeted to
+*Computers and Electronics in Agriculture* (Elsevier, ISSN 0168-1699), and the submission
+manuscript is now prepared for *Animals* (MDPI, ISSN 2076-2615) as
+`paper/manuscript-animals.md`. Section 9 records the earlier CEA format gap. The audit
+content itself is journal-independent: placeholder numbers in `results/` are still not
+measurements, and they are not copied into the Animals manuscript.
 
 ---
 

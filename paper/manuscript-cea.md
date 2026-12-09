@@ -1,3 +1,5 @@
+> Superseded as the submission manuscript. The target journal is now *Animals* (MDPI). The current text is [`manuscript-animals.md`](manuscript-animals.md). This file is kept as the Computers and Electronics in Agriculture draft.
+
 # Individual cattle identification from UAV-RGB images organized by identity
 
 **Authors**

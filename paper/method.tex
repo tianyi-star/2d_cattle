@@ -1,6 +1,8 @@
-% CEA manuscript note: method, experimental setup, and pending results.
+% Method note for the MDPI Animals manuscript (paper/manuscript-animals.md).
+% The Computers and Electronics in Agriculture draft is retained as paper/manuscript-cea.md
+% and is no longer the submission text.
 %
-% STATUS: experimental protocol for the CEA draft on branch paper/jcea-draft.
+% STATUS: experimental protocol for the Animals draft.
 % All recognition inputs are SAM patches cropped before this pipeline. Numeric result cells are
 % pending the identity-disjoint rerun on the RTX 4090 (48 GB). No cell below is
 % a measurement, and none may be filled from an image-level or within-identity
@@ -13,7 +15,7 @@
 \section{Scope}
 \label{sec:scope}
 
-This note specifies the experiment that the CEA manuscript reports. Two constraints fix what may appear in it.
+This note specifies the experiment that the Animals manuscript reports. Two constraints fix what may appear in it.
 
 First, every input image has already been cropped with a Segment Anything Model (SAM) mask of the dorsal coat. The pipeline begins at those patches. It does not detect cattle, it does not prompt a segmenter, and it does not build a rectangular crop of the original frame. There is therefore no paired box arm and no contrast defined against one.
 
