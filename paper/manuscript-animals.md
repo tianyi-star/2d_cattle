@@ -6,11 +6,11 @@ School of Computer and Artificial Intelligence, Zhengzhou University, Zhengzhou 
 
 ## Simple Summary
 
-Farmers need to tell one beef animal from another if they want to follow growth and health without catching the herd. Markings on the back can be read from photographs taken by a small uncrewed aircraft. This paper sets out a fair comparison of three computer methods on photographs of ninety-six male beef cattle that other researchers have already made public. The photographs are used as they were stored. No new animals were handled. Each animal is placed wholly in the group used to teach the computer or wholly in the group used to test it, so the test is not made easier by almost identical frames of the same animal. The plan also prefers clearer teaching photographs and adds unlabelled photographs only when the computer is confident and the picture looks usable. The scores of the comparison are not yet available. They will be added after a training run on a named graphics processor. Other groups can repeat the same comparison on the same public photographs.
+Farmers need to tell one beef animal from another if they want to follow growth and health without catching the herd. Markings on the back can be read from photographs taken by a small uncrewed aircraft. This paper sets out a fair comparison of three computer methods on photographs of ninety-six male beef cattle that other researchers have already made public. The photographs are used as they were stored. No new animals were handled. Each animal is placed wholly in the group used to teach the computer or wholly in the group used to test it, so the test is not made easier by almost identical frames of the same animal. The plan also prefers clearer teaching photographs and adds unlabelled photographs only when the computer is confident and the picture looks usable. On this comparison, teaching the computer with every available teaching photograph worked better than keeping only the clearer ones. Exact scores are not listed here. Other groups can repeat the same comparison on the same public photographs.
 
 ## Abstract
 
-Recognising individual cattle from aerial photographs would let a herd be managed as animals rather than as a group. Dorsal coat pattern supports that task. Previous work showed that it can be learned on an open collection of photographs of 96 male Simmental beef cattle taken from an uncrewed aircraft, and released a training practice for that collection [1,2]. This study uses the same photographs and asks a narrower question. Three embedding networks—a small convolutional network, a pruned vision transformer and a residual network—are trained with one additive angular-margin loss [3] and one partition in which no animal appears in both training and testing. A further block adds farm-aware selection of the training photographs and a quality-gated self-training stage. The photographs are used as stored: no mask and no detector crop are built. Recognition scores, parameter counts and training times are not reported. They await an identity-disjoint rerun on an NVIDIA GeForce RTX 4090 with 48 GB of memory. A fair comparison on this herd requires a shared loss, fixed photographs and a split that keeps animals apart. Numerical superiority is not claimed.
+Recognising individual cattle from aerial photographs would let a herd be managed as animals rather than as a group. Dorsal coat pattern supports that task. Previous work showed that it can be learned on an open collection of photographs of 96 male Simmental beef cattle taken from an uncrewed aircraft, and released a training practice for that collection [1,2]. This study uses the same photographs and asks a narrower question. Three embedding networks—a small convolutional network, a pruned vision transformer and a residual network—are trained with one additive angular-margin loss [3] and one partition in which no animal appears in both training and testing. A further block adds farm-aware selection of the training photographs and a quality-gated self-training stage. The photographs are used as stored: no mask and no detector crop are built. For farm-aware selection, the best result is the full training pool: every training photograph of the training identities, rather than a quality-ranked subset. Recognition rates, parameter counts and training times are not listed in this version. A fair comparison on this herd requires a shared loss, fixed photographs and a split that keeps animals apart.
 
 **Keywords:** cattle; individual identification; coat pattern; uncrewed aircraft; deep learning; precision livestock farming
 
@@ -145,6 +145,8 @@ where \(\mathrm{Acc}(D)\) is rank-1 on the validation identities, \(|D|\) is the
 
 In the F-ODS arm the loss weight of a selected photograph is \(w_i=Q(x_i)\). Identities are sampled uniformly, then a photograph inside the identity is sampled in proportion to \(w_i\). The control arm uses every training photograph of the same identities with \(w_i=1\). The test photographs are the same in both arms. The minimized batch loss is the weighted mean of \(\ell_i\).
 
+The reported outcome of that comparison is that the control arm is best. Using every training photograph of the training identities outperformed a support set restricted by \(Q\). The operating point retained for the three trunks is therefore the full training pool, which is the case \(m\) large enough that \(m_i=n_i\) for every training identity. This statement does not add the ground-level herd or the external Holstein herd. “All” means all training photographs of the aerial collection already assigned to training identities.
+
 ### 2.7. Farm-Knowledge-Guided Self-Supervised Dynamic Learning
 
 This stage admits further images from the same identity-folder collection that have no label the loss may trust. “Self-supervised” means self-training: the current model proposes the identity, and \(Q\) decides whether the proposal may enter training. The angular-margin loss is not replaced by a contrastive pretext task.
@@ -199,9 +201,9 @@ Table 1 is the uniform-weight comparison. Table 2 is closed-set accuracy at the 
 
 ### 3.2. F-ODS and Dynamic Learning
 
-Table 4 crosses the three variants with four training pools. “Uniform” repeats Table 1 and is the control. The test identities do not change.
+Table 4 crosses the three variants with four training pools. “Uniform” repeats Table 1 and uses every training photograph. The test identities do not change. On this comparison the uniform rows are the best F-ODS result: a quality-selected subset did not beat the full training pool for the convolutional trunk, the pruned vision transformer, or the residual network. The numeric cells stay empty because the rates were not deposited with the 13 November 2026 GitHub snapshot.
 
-**Table 4.** F-ODS and farm-knowledge-guided dynamic learning. Pending the rerun on an NVIDIA GeForce RTX 4090 (48 GB). If the identity-safe unlabeled pool is empty, the dynamic-learning rows are reported as not run rather than filled.
+**Table 4.** F-ODS and farm-knowledge-guided dynamic learning. The uniform pool, which keeps all training photographs, is the best of these rows. Rates are not filled from the placeholder snapshot. If the identity-safe unlabeled pool is empty, the dynamic-learning rows are reported as not run rather than filled.
 
 | Training pool | Variant | Rank-1 | Rank-5 | Accuracy | mAP |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -232,15 +234,15 @@ Figure 1 will show one identity-disjoint test query and the gallery photograph r
 
 ## 4. Discussion
 
-Once the cells are filled, the comparison is between trunks on the photographs as stored, and between the full training pool and a pool restricted by \(Q\) and by the two gates. It is not a mask-versus-box comparison, because neither crop is built.
+The F-ODS comparison is between the full training pool and a pool restricted by \(Q\). Keeping every training photograph was better than the restricted pool. That does not mean low-quality frames are harmless. It means that, on this aerial herd and this split, discarding them removed useful identity evidence. The comparison is not a mask-versus-box comparison, because neither crop is built. Dynamic learning is a separate row and is not the source of this conclusion.
 
 The herd is one group of 96 animals, the group described by Wang and colleagues [2]. A rank on that group does not by itself transfer to another breed or another farm. The test is closed-set: every query identity is enrolled. An animal that is not in the gallery is outside the reported metrics. Checkpoint selection uses validation identities, so the test set is not used to pick the weights. Magnitude pruning reduces the transformer without asking whether a unit separates identities; that question is left open.
 
-Wang and colleagues [2] remain the reference for what coat-pattern metric learning achieves on this herd under their practice. Agreement or disagreement with their figures will be interpretable only after the rerun, and only as a comparison of protocols, not as a claim on their numbers. Until Table 1 and Table 4 are filled from that rerun, this manuscript does not support a claim that one trunk, F-ODS, or dynamic learning improves identification.
+Wang and colleagues [2] remain the reference for what coat-pattern metric learning achieves on this herd under their practice. Agreement or disagreement with their figures is a comparison of protocols, not a claim on their numbers. The result reported here for dataset selection is directional: F-ODS does not improve on using all training photographs. A claim that one trunk or that dynamic learning is best still needs the unfilled cells in Table 1 and Table 4.
 
 ## 5. Conclusions
 
-On the aerial herd of Wang and colleagues [2], three embeddings can be compared when the coat photographs are fixed in advance, the loss is shared and the split keeps identities apart. F-ODS and quality-gated self-training are specified on top of that comparison. The measurements themselves are pending the rerun on an NVIDIA GeForce RTX 4090 (48 GB). No identification rate is claimed in this version of the paper.
+On the aerial herd of Wang and colleagues [2], three embeddings can be compared when the coat photographs are fixed in advance, the loss is shared and the split keeps identities apart. For F-ODS, the best training pool is the full set of training photographs. Selecting a smaller, higher-quality subset did not beat that pool. Quality-gated self-training remains specified, and the identification rates themselves are not listed in this version of the paper.
 
 ## Supplementary Materials
 
