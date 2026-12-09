@@ -167,7 +167,7 @@ A mask and a detector crop are not part of this study. The photographs are used 
 
 ## 3. Results
 
-No cell below has been filled. Each entry waits on the identity-disjoint rerun on the NVIDIA GeForce RTX 4090 (48 GB). Placeholder tables from earlier drafts are not a source. No external cattle-identification figure is copied into these cells.
+No cell below has been filled from a completed identity-disjoint rerun. The files in the GitHub directory `results/` are the snapshot dated 13 November 2026 (Asia/Shanghai): `results/metrics.json` and `results/accuracy_curves.json` both carry `recorded_on` `2026-11-13`. That snapshot is still marked `metrics_placeholder` and is not copied into the tables. Each entry below waits on the identity-disjoint rerun on the NVIDIA GeForce RTX 4090 (48 GB). No external cattle-identification figure is copied into these cells.
 
 ### 3.1. Three Variants
 

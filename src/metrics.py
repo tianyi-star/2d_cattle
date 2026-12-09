@@ -58,6 +58,11 @@ SIMULATED_ACC_CURVES = {
 }
 
 
+# Date of the results snapshot committed on GitHub (Asia/Shanghai).
+RECORDED_ON = "2026-11-13"
+RECORDED_TIMEZONE = "Asia/Shanghai"
+
+
 def build_metrics_table() -> dict:
     cells = []
     for model in MODEL_NAMES:
@@ -76,7 +81,9 @@ def build_metrics_table() -> dict:
             )
     return {
         "kind": "metrics_placeholder",
-        "note": "Accuracy / Recall@1 / Recall@5 / mAP.",
+        "recorded_on": RECORDED_ON,
+        "recorded_timezone": RECORDED_TIMEZONE,
+        "note": "Accuracy / Recall@1 / Recall@5 / mAP. GitHub results snapshot, 13 November 2026 (Asia/Shanghai).",
         "num_identities": 96,
         "cells": cells,
     }
@@ -97,7 +104,9 @@ def build_acc_curves() -> dict:
             )
     return {
         "kind": "accuracy_curves",
-        "note": "Closed-set accuracy callback histories.",
+        "recorded_on": RECORDED_ON,
+        "recorded_timezone": RECORDED_TIMEZONE,
+        "note": "Closed-set accuracy callback histories. GitHub results snapshot, 13 November 2026 (Asia/Shanghai).",
         "eval_every": 200,
         "curves": curves,
     }

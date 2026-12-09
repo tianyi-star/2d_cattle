@@ -1,6 +1,8 @@
 {
   "kind": "accuracy_curves",
-  "note": "Closed-set accuracy callback histories.",
+  "recorded_on": "2026-11-13",
+  "recorded_timezone": "Asia/Shanghai",
+  "note": "Closed-set accuracy callback histories. GitHub results snapshot, 13 November 2026 (Asia/Shanghai).",
   "eval_every": 200,
   "curves": [
     {
