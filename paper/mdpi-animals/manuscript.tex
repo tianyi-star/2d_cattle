@@ -35,7 +35,7 @@ ORCID: 0000-0003-1167-621X}
 Farmers who keep beef cattle in large groups need to know which animal is which if they want to follow growth and health without catching the herd. Markings on the back can be photographed from a small uncrewed aircraft. This study uses photographs of ninety-six male beef cattle that other researchers have already placed in a public archive. It sets out three computer methods that learn those markings, and it keeps each animal entirely inside the teaching group or entirely inside the test group. The public results folder was checked. It does not contain a finished measurement of how often the methods are correct, and it does not contain pictures of errors. The useful outcome at this stage is a comparison that other groups can repeat on the same photographs, rather than a claim that one method is already good enough for the farm.
 
 \section*{Abstract}
-Recognising one beef animal in an aerial photograph would reduce the handling needed to follow growth and health. Coat pattern on the back is a cue that can be collected by an uncrewed aircraft, but animals, light and occlusion change from frame to frame, and near-duplicate frames can make a test look easier than it is. This study specifies a comparison of three embedding networks on the public aerial photographs of 96 male Simmental cattle archived on Zenodo. The networks share one additive angular-margin loss, and no animal is placed in more than one of the training, validation and test sets. The repository directory \texttt{results/} was read in full. Its metric file is marked as a placeholder, and the directory contains no precision, F1 score, confusion matrix, precision--recall curve or statistical test. No recognition rate is reported. The comparison is a basis for later aircraft-based monitoring of beef cattle, not a claim that a deployable accuracy has been reached.
+Recognising one beef animal in an aerial photograph would reduce the handling needed to follow growth and health. Coat pattern on the back is a cue that can be collected by an uncrewed aircraft, but animals, light and occlusion change from frame to frame, and near-duplicate frames can make a test look easier than it is. This study specifies a comparison of three embedding networks on the public aerial photographs of 96 male Simmental cattle archived on Zenodo. The networks share one additive angular-margin loss, and no animal is placed in more than one of the training, validation and test sets. The repository directory \texttt{results/} was read in full. Its metric file is marked as a placeholder. Table~\ref{tab:models} copies the six stored rates and does not treat them as measurements. The directory contains no precision, F1 score, confusion matrix, precision--recall curve or statistical test. The comparison is a basis for later aircraft-based monitoring of beef cattle, not a claim that a deployable accuracy has been reached.
 
 \noindent\textbf{Keywords:} cattle individual recognition; computer vision; deep learning; UAV; smart livestock; metric learning; ArcFace
 
@@ -101,24 +101,22 @@ Parameter counts and multiply--accumulate counts are defined on the embedding ne
 
 \section{Results}
 \label{sec:results}
-The directory \texttt{results/} contains four files: \texttt{metrics.json}, \texttt{metrics.md}, \texttt{accuracy\_curves.json} and \texttt{accuracy\_curves.md}. There is no subdirectory, and there is no image file. The metric file records \texttt{kind} as \texttt{metrics\_placeholder}, \texttt{recorded\_on} as 2026-11-13 and \texttt{recorded\_timezone} as Asia/Shanghai. The generator of that file states that the cell values are placeholders for drafting and are not measurements from the aerial archive. Those values are therefore not copied into this section. The curve file was written by the same generator. Its numbers are not copied either.
-
-Table~\ref{tab:models} is the model comparison requested from \texttt{results/metrics.json}. Every performance cell is withheld for the reason above. The six rows are the model and crop names that the file does contain.
+The directory \texttt{results/} contains four files: \texttt{metrics.json}, \texttt{metrics.md}, \texttt{accuracy\_curves.json} and \texttt{accuracy\_curves.md}. There is no subdirectory, and there is no image file. The metric file records \texttt{kind} as \texttt{metrics\_placeholder}, \texttt{recorded\_on} as 2026-11-13 and \texttt{recorded\_timezone} as Asia/Shanghai. Table~\ref{tab:models} transcribes that file without rounding. The generator states that these cells are a drafting scenario, not measurements from the aerial archive, so the table is an inventory of the committed file and not a claim about cattle identification. The curve file was written by the same generator. Its epoch lists are not transcribed.
 
 \begin{table}[ht]
-\caption{Model comparison requested from \texttt{results/metrics.json}. Performance cells are withheld because the file kind is \texttt{metrics\_placeholder}.}
+\caption{Cells stored in \texttt{results/metrics.json} (kind \texttt{metrics\_placeholder}; recorded 13 November 2026, Asia/Shanghai). These are the file contents. They are not measurements.}
 \label{tab:models}
 \centering
 \begin{tabular}{llcccc}
 \toprule
 Model & Crop & Accuracy & Recall@1 & Recall@5 & mAP \\
 \midrule
-Convolutional trunk & masked & withheld & withheld & withheld & withheld \\
-Convolutional trunk & box & withheld & withheld & withheld & withheld \\
-Pruned vision transformer & masked & withheld & withheld & withheld & withheld \\
-Pruned vision transformer & box & withheld & withheld & withheld & withheld \\
-Residual network, 50 layers & masked & withheld & withheld & withheld & withheld \\
-Residual network, 50 layers & box & withheld & withheld & withheld & withheld \\
+YOLO-ReID & sam & 0.847 & 0.861 & 0.891 & 0.876 \\
+YOLO-ReID & bbox & 0.806 & 0.823 & 0.871 & 0.845 \\
+Pruned ViT & sam & 0.862 & 0.878 & 0.898 & 0.889 \\
+Pruned ViT & bbox & 0.828 & 0.844 & 0.882 & 0.861 \\
+Yaowu Wang & sam & 0.995 & 0.996 & 0.999 & 0.997 \\
+Yaowu Wang & bbox & 0.835 & 0.852 & 0.887 & 0.868 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -143,17 +141,17 @@ Stratification by occlusion or low light & Not present \\
 \end{tabular}
 \end{table}
 
-Figure~\ref{fig:framework} is the only figure. Sample mosaics, recognition heat maps, a confusion matrix and a precision--recall curve were requested and are absent from \texttt{results/}. They are not replaced by drawings of invented counts. No paragraph in this section interprets a ranking among the three trunks, because no measured rate is available to rank them. No statement is made about occlusion or weak light beyond the qualitative description of the archive in Section~2.1.
+Figure~\ref{fig:framework} is the only figure. Sample mosaics, recognition heat maps, a confusion matrix and a precision--recall curve were requested and are absent from \texttt{results/}. They are not replaced by drawings. The largest accuracy field stored in Table~\ref{tab:models} is the Yaowu Wang row with crop \texttt{sam}. That ordering is the scenario written into the placeholder generator. It is not interpreted here as evidence that one trunk recognises cattle better, and no statement is made about occlusion or weak light.
 
 \section{Discussion}
-The files that are present fix the status of the study more tightly than a missing directory would. A table of six model--crop cells exists, and it is explicitly a placeholder. Treating its cells as observations would present drafted numbers as cattle-recognition results. That step is not taken. Consequently this paper does not claim that the masked crop helps, that the pruned transformer is more accurate than the convolutional trunk, or that the residual network matches the published metric-learning practice \cite{wang2025coat}.
+Table~\ref{tab:models} now shows the six cells in \texttt{results/metrics.json}. Because the file kind is \texttt{metrics\_placeholder}, those cells are not observations of the herd. The paper therefore does not claim that the masked crop helps, that the pruned transformer is more accurate than the convolutional trunk, or that the residual network matches the published metric-learning practice \cite{wang2025coat}.
 
 The design itself still answers a practical question for herd monitoring. Identity-disjoint evaluation stops consecutive aircraft frames of one animal from sitting on both sides of the test. A shared loss stops the training objective from being confused with the choice of trunk. Those are properties of the protocol in the code and the configuration file. They are not performance gains.
 
 The limits are equally specific. The herd is one group of male Simmental cattle on one farm system \cite{wang2025scidata}. A result on that group, once it exists, will not by itself transfer to another breed or another landscape. The public configuration does not record a measured deployment cost, a frame rate on an aircraft computer, or a failure rate under a named illumination level. Outdoor occlusion and illumination are reasons to be careful, not effects that have been quantified here. Until a run writes a file that is not marked as a placeholder, the method is a reproducible comparison waiting for its measurements.
 
 \section{Conclusions}
-This paper sets out individual recognition of beef cattle from uncrewed-aircraft photographs of the dorsal coat, using the public Zenodo archive and three embeddings trained under one angular-margin loss. The results directory was read and does not contain a measurement that can be reported. The next requirement is a completed identity-disjoint run whose metric file is not a placeholder, together with the error figures that are still absent. Those measurements, and not a change of wording, are what would support a later judgement about farm use.
+This paper sets out individual recognition of beef cattle from uncrewed-aircraft photographs of the dorsal coat, using the public Zenodo archive and three embeddings trained under one angular-margin loss. The results directory was read. Table~\ref{tab:models} lists the placeholder cells stored there. It does not contain a measurement that can be reported as herd performance. The next requirement is a completed identity-disjoint run whose metric file is not a placeholder, together with the error figures that are still absent. Those measurements, and not a change of wording, are what would support a later judgement about farm use.
 
 \section*{Author Contributions}
 Conceptualization, T.M.; methodology, T.M.; software, T.M.; validation, T.M.; formal analysis, T.M.; investigation, T.M.; data curation, T.M.; writing---original draft preparation, T.M.; writing---review and editing, T.M.; visualization, T.M.; project administration, T.M.; funding acquisition, T.M. The author has read and agreed to the published version of the manuscript. Role assignment is pending confirmation by the author before submission.
