@@ -1,3 +1,5 @@
+> The submission files for *Animals* are [`mdpi-animals/manuscript.tex`](mdpi-animals/manuscript.tex), [`mdpi-animals/manuscript.docx`](mdpi-animals/manuscript.docx) and [`mdpi-animals/self-check.md`](mdpi-animals/self-check.md). This file is an earlier restructuring note.
+
 # Individual Cattle Identification from Uncrewed-Aircraft Photographs Organized by Identity
 
 **Tianyi Ma**

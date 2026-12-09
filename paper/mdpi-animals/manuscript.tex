@@ -1,0 +1,208 @@
+% MDPI Animals manuscript.
+% To submit, place this file in the official MDPI template and use:
+%   \documentclass[animals,article,submit,oneauthor]{Definitions/mdpi}
+% The class file is distributed by MDPI for submission and is not vendored here.
+% This copy compiles with the standard article class.
+%
+% Data rule: recognition numbers are taken only from results/.
+% results/metrics.json is kind "metrics_placeholder". Its cell values are not
+% transcribed. No confusion matrix, heatmap, PR curve, precision, F1, or
+% p-value is present in results/.
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{setspace}
+\onehalfspacing
+\graphicspath{{figures/}}
+
+\title{Individual Recognition of Beef Cattle from Uncrewed-Aircraft Images for Smart Herd Monitoring}
+
+\author{Tianyi Ma \\
+School of Computer and Artificial Intelligence, Zhengzhou University, Zhengzhou 450001, China \\
+Correspondence: email to be supplied at submission \\
+ORCID: 0000-0003-1167-621X}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Simple Summary}
+Farmers who keep beef cattle in large groups need to know which animal is which if they want to follow growth and health without catching the herd. Markings on the back can be photographed from a small uncrewed aircraft. This study uses photographs of ninety-six male beef cattle that other researchers have already placed in a public archive. It sets out three computer methods that learn those markings, and it keeps each animal entirely inside the teaching group or entirely inside the test group. The public results folder was checked. It does not contain a finished measurement of how often the methods are correct, and it does not contain pictures of errors. The useful outcome at this stage is a comparison that other groups can repeat on the same photographs, rather than a claim that one method is already good enough for the farm.
+
+\section*{Abstract}
+Recognising one beef animal in an aerial photograph would reduce the handling needed to follow growth and health. Coat pattern on the back is a cue that can be collected by an uncrewed aircraft, but animals, light and occlusion change from frame to frame, and near-duplicate frames can make a test look easier than it is. This study specifies a comparison of three embedding networks on the public aerial photographs of 96 male Simmental cattle archived on Zenodo. The networks share one additive angular-margin loss, and no animal is placed in more than one of the training, validation and test sets. The repository directory \texttt{results/} was read in full. Its metric file is marked as a placeholder, and the directory contains no precision, F1 score, confusion matrix, precision--recall curve or statistical test. No recognition rate is reported. The comparison is a basis for later aircraft-based monitoring of beef cattle, not a claim that a deployable accuracy has been reached.
+
+\noindent\textbf{Keywords:} cattle individual recognition; computer vision; deep learning; UAV; smart livestock; metric learning; ArcFace
+
+\section{Introduction}
+Large beef herds are still identified by tags, brands or close inspection. Those checks cost labour and require handling. Coat pattern can be read from images that are already collected for monitoring, which is attractive when the same animals are photographed repeatedly from the ground \cite{andrew2021}. From an uncrewed aircraft the animal is smaller and is seen from above, so the usable cue is the dorsal coat rather than the flank. Wang and colleagues showed that this cue supports individual recognition on an open herd of 96 male Simmental cattle, and they published both the training practice and the aerial archive used here \cite{wang2025coat,wang2024zenodo,wang2025scidata}.
+
+Detection, pose estimation and re-identification have each been studied for cattle, but they do not remove the difficulties of a pasture. Illumination changes within a flight, animals occlude one another, and coat patches from the same individual can look more alike across consecutive frames than patches from two different individuals. A split that mixes those frames between teaching and testing therefore answers a weaker question than a split that holds entire animals out. The published figures of Wang and colleagues were obtained under their own mining objective and their own split \cite{wang2025coat}. They are not a result of the protocol in this paper, and they are not copied into Section~\ref{sec:results}.
+
+The gap addressed here is a controlled comparison, not a new accuracy record. Three embedding networks are placed under one loss and one identity-disjoint rule, on one public aerial collection. The public \texttt{results/} directory is then read as the only source of experimental numbers. The contributions are limited to what that directory and the accompanying code support.
+\begin{enumerate}
+\item An identity-disjoint protocol for cattle individual recognition on the Zenodo aerial herd \cite{wang2024zenodo}, with gallery and query images both drawn from animals that never appear in training.
+\item A shared metric-learning objective, ArcFace \cite{deng2019}, for a convolutional trunk, a pruned vision transformer \cite{dosovitskiy2021} and a residual network \cite{he2016}, together with an explicit statement of what the YOLO detector \cite{redmon2016} and the Segment Anything mask \cite{kirillov2023} do and do not do in this repository.
+\item A direct reading of \texttt{results/}. Files that are marked as placeholders are not transcribed as measurements, and missing figures are left missing.
+\end{enumerate}
+
+\section{Materials and Methods}
+
+\subsection{Dataset}
+The photographs are the uncrewed-aircraft RGB subset of the 96-animal herd released by Wang \cite{wang2024zenodo} and described in the companion data article \cite{wang2025scidata}. The animals are semi-free-range Simmental male beef cattle. This study does not add a ground-camera collection and does not add an external breed. Flight height, ground sampling distance and camera metadata are those reported by the data article. They are not remeasured here.
+
+No new animals were handled. Labels are the identity folders of the archive: one directory per animal, with the directory name as the identity. The repository does not describe a separate keypoint or bounding-box annotation campaign. When a detector is used, boxes are produced by that detector rather than read from a published box file in \texttt{results/}.
+
+The default partition is by identity. Identifiers are sorted and shuffled with a fixed seed, then whole animals are assigned in the proportions two thirds, one sixth and one sixth to training, validation and test. For 96 identities that are all eligible, those proportions correspond to 64, 16 and 16 animals. An animal enters the test set only if it has at least two photographs, so that one can serve as the gallery image and one as the query. Validation animals are reserved for checkpoint selection. They are not test queries. The repository aborts if one identity appears in two partitions. The realised identity lists and image counts of a completed run are not stored under \texttt{results/}.
+
+Field disturbance is present in the archive because the photographs were taken outdoors from an aircraft: illumination varies, animals overlap, and the viewpoint is dorsal rather than a controlled side view \cite{wang2025coat,wang2025scidata}. This manuscript does not add a synthetic illumination or occlusion schedule, and \texttt{results/} does not stratify any score by light or occlusion.
+
+\subsection{Model Framework}
+Figure~\ref{fig:framework} is a schematic of the comparison. It is not a plot of a measurement.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{framework.png}
+\caption{Schematic of cattle individual recognition from uncrewed-aircraft images. A detector box is shared by a masked dorsal crop and a rectangular crop. Three embeddings are trained with one ArcFace loss. The drawing contains no recognition rate.}
+\label{fig:framework}
+\end{figure}
+
+The detector, when the raw-image path is used, proposes an axis-aligned cattle box. It belongs to the YOLO family \cite{redmon2016} only in that role. The recognition trunk named YOLO-ReID in the code is a separate five-stage convolutional stack of convolution, batch normalisation and SiLU. It does not localise animals, and it is not initialised from a detector checkpoint. The configuration name for that stack is \texttt{csp\_small}.
+
+The masked arm prompts a Segment Anything model \cite{kirillov2023} with the detector box and keeps the dorsal coat inside the mask. The control arm crops the same box from the original frame and does not call the segmenter. Both arms are described so that a later measured run can separate the effect of the mask from the effect of the trunk. The committed \texttt{results/} files name these two crops, but they do not contain the crop images.
+
+Each trunk maps a \(224 \times 224\) colour image to a 512-dimensional embedding. The vision-transformer trunk follows the patch-16 design \cite{dosovitskiy2021} at the tiny width recorded in the configuration (\texttt{vit\_tiny\_patch16\_224}). Before training, the lowest-magnitude attention heads and feed-forward channels are removed at rate \(0.25\), with at least one unit removed in each block. The ranking uses weight magnitude, not a separation statistic computed on embeddings. The third trunk is a residual network of 50 layers \cite{he2016} with a linear map in place of the classification layer. It is a capacity reference for the coat-pattern metric-learning line of Wang and colleagues \cite{wang2025coat}. It is not their released network, and it is not initialised from their weights.
+
+During training, an \(\ell_2\)-normalised embedding \(z_i\) is compared with \(\ell_2\)-normalised class weights. If \(\theta_{y_i}\) is the angle to the true class, the shared loss is
+\begin{equation}
+\ell_i = -\log \frac{e^{s \cos(\theta_{y_i}+m)}}{e^{s \cos(\theta_{y_i}+m)}+\sum_{j \neq y_i} e^{s \cos \theta_j}},
+\label{eq:arcface}
+\end{equation}
+with scale \(s = 64\) and margin \(m = 0.5\) \cite{deng2019}. These two constants are not tuned separately for each trunk. At test time the class-weight matrix is discarded. A query is scored by the cosine of the angle between its normalised embedding and the normalised embeddings of gallery images, and the identity of the nearest gallery images supplies rank-\(k\).
+
+The recorded training settings, from \texttt{configs/experiment.yaml}, are Adam with learning rate \(10^{-4}\), weight decay \(10^{-4}\), batch size 8, 1000 epochs and no learning-rate schedule. Metrics are requested every 200 epochs. No random seed other than the default split seed 0 is recorded as the seed of a finished recognition run. The configuration file does not name a graphics processor. No training log in \texttt{results/} records wall-clock time or a device.
+
+A large language model was used to draft the prose of this manuscript from the repository. It was not used to create scores, figures of errors, or statistical tests. That use is repeated in the Acknowledgments.
+
+\subsection{Evaluation Metrics}
+Let a query have true identity \(y\) and let the gallery ranking be a list of identities. Rank-\(k\), written Recall@\(k\) in \texttt{results/metrics.json}, is the fraction of queries for which \(y\) occurs among the first \(k\) identities. Top-1 accuracy in the retrieval sense is Recall@1. The file also has a field named accuracy. In this repository that field is closed-set identification by the argmax of the ArcFace classifier on held-out queries, which is a different quantity from Recall@1. Mean average precision is the mean, over queries, of the average precision of the same identity ranking. The placeholder file contains columns for accuracy, Recall@1, Recall@5 and mean average precision. It does not contain precision or F1.
+
+Precision and F1 are defined here so that a later measured file can use them without changing the words. For a chosen decision rule, precision is the fraction of predicted positive labels that are correct, and recall in that classification sense is the fraction of true positive labels that are recovered. F1 is the harmonic mean of those two rates. Neither rate is stored under \texttt{results/}, so neither is given a value in Section~\ref{sec:results}.
+
+Parameter counts and multiply--accumulate counts are defined on the embedding network at \(224 \times 224\), excluding the ArcFace matrix. They are not fields of \texttt{results/metrics.json}.
+
+\subsection{Statistical Analysis}
+\texttt{results/} contains no \(p\)-value, confidence interval, standard error or hypothesis test. No significance statement is made. A comparison between trunks, or between the masked crop and the box crop, cannot be called statistically significant on the present files.
+
+\section{Results}
+\label{sec:results}
+The directory \texttt{results/} contains four files: \texttt{metrics.json}, \texttt{metrics.md}, \texttt{accuracy\_curves.json} and \texttt{accuracy\_curves.md}. There is no subdirectory, and there is no image file. The metric file records \texttt{kind} as \texttt{metrics\_placeholder}, \texttt{recorded\_on} as 2026-11-13 and \texttt{recorded\_timezone} as Asia/Shanghai. The generator of that file states that the cell values are placeholders for drafting and are not measurements from the aerial archive. Those values are therefore not copied into this section. The curve file was written by the same generator. Its numbers are not copied either.
+
+Table~\ref{tab:models} is the model comparison requested from \texttt{results/metrics.json}. Every performance cell is withheld for the reason above. The six rows are the model and crop names that the file does contain.
+
+\begin{table}[ht]
+\caption{Model comparison requested from \texttt{results/metrics.json}. Performance cells are withheld because the file kind is \texttt{metrics\_placeholder}.}
+\label{tab:models}
+\centering
+\begin{tabular}{llcccc}
+\toprule
+Model & Crop & Accuracy & Recall@1 & Recall@5 & mAP \\
+\midrule
+Convolutional trunk & masked & withheld & withheld & withheld & withheld \\
+Convolutional trunk & box & withheld & withheld & withheld & withheld \\
+Pruned vision transformer & masked & withheld & withheld & withheld & withheld \\
+Pruned vision transformer & box & withheld & withheld & withheld & withheld \\
+Residual network, 50 layers & masked & withheld & withheld & withheld & withheld \\
+Residual network, 50 layers & box & withheld & withheld & withheld & withheld \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ablation} lists the module-removal contrasts that would be needed for an ablation. None of them is a measured contrast in \texttt{results/}. Removing the segmenter, the transformer, the margin loss or the detector is not a column of either JSON file. No change in accuracy is stated.
+
+\begin{table}[ht]
+\caption{Ablation contrasts and their status in \texttt{results/}. No performance change is available.}
+\label{tab:ablation}
+\centering
+\begin{tabular}{lp{7.2cm}}
+\toprule
+Contrast & Status in \texttt{results/} \\
+\midrule
+Masked crop versus box crop & Named in the placeholder file; no measured difference is reported \\
+Without the vision transformer & Not present \\
+Without ArcFace & Not present \\
+Without the detector & Not present \\
+Without the Segment Anything mask, as a separate measured arm & Not present beyond the placeholder crop label \\
+Stratification by occlusion or low light & Not present \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:framework} is the only figure. Sample mosaics, recognition heat maps, a confusion matrix and a precision--recall curve were requested and are absent from \texttt{results/}. They are not replaced by drawings of invented counts. No paragraph in this section interprets a ranking among the three trunks, because no measured rate is available to rank them. No statement is made about occlusion or weak light beyond the qualitative description of the archive in Section~2.1.
+
+\section{Discussion}
+The files that are present fix the status of the study more tightly than a missing directory would. A table of six model--crop cells exists, and it is explicitly a placeholder. Treating its cells as observations would present drafted numbers as cattle-recognition results. That step is not taken. Consequently this paper does not claim that the masked crop helps, that the pruned transformer is more accurate than the convolutional trunk, or that the residual network matches the published metric-learning practice \cite{wang2025coat}.
+
+The design itself still answers a practical question for herd monitoring. Identity-disjoint evaluation stops consecutive aircraft frames of one animal from sitting on both sides of the test. A shared loss stops the training objective from being confused with the choice of trunk. Those are properties of the protocol in the code and the configuration file. They are not performance gains.
+
+The limits are equally specific. The herd is one group of male Simmental cattle on one farm system \cite{wang2025scidata}. A result on that group, once it exists, will not by itself transfer to another breed or another landscape. The public configuration does not record a measured deployment cost, a frame rate on an aircraft computer, or a failure rate under a named illumination level. Outdoor occlusion and illumination are reasons to be careful, not effects that have been quantified here. Until a run writes a file that is not marked as a placeholder, the method is a reproducible comparison waiting for its measurements.
+
+\section{Conclusions}
+This paper sets out individual recognition of beef cattle from uncrewed-aircraft photographs of the dorsal coat, using the public Zenodo archive and three embeddings trained under one angular-margin loss. The results directory was read and does not contain a measurement that can be reported. The next requirement is a completed identity-disjoint run whose metric file is not a placeholder, together with the error figures that are still absent. Those measurements, and not a change of wording, are what would support a later judgement about farm use.
+
+\section*{Author Contributions}
+Conceptualization, T.M.; methodology, T.M.; software, T.M.; validation, T.M.; formal analysis, T.M.; investigation, T.M.; data curation, T.M.; writing---original draft preparation, T.M.; writing---review and editing, T.M.; visualization, T.M.; project administration, T.M.; funding acquisition, T.M. The author has read and agreed to the published version of the manuscript. Role assignment is pending confirmation by the author before submission.
+
+\section*{Funding}
+This research was funded by the Songshan Laboratory, grant number 241110210200, and by the Major Science and Technology Special Project of Henan Province, grant number 221100210600. The funders had no role in the design of the study; in the collection, analyses, or interpretation of data; in the writing of the manuscript; or in the decision to publish the results.
+
+\section*{Institutional Review Board Statement}
+Ethical review and approval were waived for this study because it is a secondary analysis of a public image archive \cite{wang2024zenodo,wang2025scidata}. No animal was handled, housed, photographed or subjected to a procedure by the author.
+
+\section*{Informed Consent Statement}
+Not applicable. The study did not involve humans. No client-owned animal was enrolled by the author.
+
+\section*{Data Availability Statement}
+The aerial photographs are archived by Wang on Zenodo at \url{https://doi.org/10.5281/zenodo.13364663} under the Creative Commons Attribution 4.0 license \cite{wang2024zenodo}. The data article is \cite{wang2025scidata}. Code for the protocol is at \url{https://github.com/tianyi-star/2d_cattle} under the Apache License 2.0. The files read for Section~\ref{sec:results} are \texttt{results/metrics.json}, \texttt{results/metrics.md}, \texttt{results/accuracy\_curves.json} and \texttt{results/accuracy\_curves.md} in that repository. No new animal data were created. Trained weights are not deposited.
+
+\section*{Acknowledgments}
+Yaowu Wang and colleagues acquired the aerial imagery and released it. This study did not collect it. During the preparation of this manuscript, the author used a large language model in the Cursor cloud agent to draft and structure the text from the study protocol and the \texttt{results/} files. The author has reviewed and edited the output and takes full responsibility for the content of this publication. The model was not used to create recognition scores or statistical tests.
+
+\section*{Conflicts of Interest}
+The author declares no conflict of interest. The funders had no role in the design of the study; in the collection, analyses, or interpretation of data; in the writing of the manuscript; or in the decision to publish the results.
+
+\begin{thebibliography}{9}
+\bibitem{andrew2021}
+Andrew, W.; Gao, J.; Mullan, S.; Campbell, N.; Dowsey, A.W.; Burghardt, T. Visual identification of individual Holstein-Friesian cattle via deep metric learning. \textit{Comput. Electron. Agric.} \textbf{2021}, \textit{185}, 106133. \url{https://doi.org/10.1016/j.compag.2021.106133}.
+
+\bibitem{wang2025coat}
+Wang, Y.; M\"ucher, C.A.; Wang, K.; Wang, W.; Kooistra, L. Deep metric learning for individual cattle identification using coat patterns: Proposal for a best practice. \textit{Comput. Electron. Agric.} \textbf{2025}, \textit{238}, 110754. \url{https://doi.org/10.1016/j.compag.2025.110754}.
+
+\bibitem{wang2024zenodo}
+Wang, Y. Dataset for Cattle Growth Monitoring in PLF Using UAV-Based LiDAR; Zenodo: Geneva, Switzerland, 2024. \url{https://doi.org/10.5281/zenodo.13364663}.
+
+\bibitem{wang2025scidata}
+Wang, Y.; Kooistra, L.; M\"ucher, S.; Wang, W. Integrated unmanned aerial vehicle-based LiDAR and RGB data for individual cattle growth monitoring in precision livestock farming. \textit{Sci. Data} \textbf{2025}, \textit{12}, 1318. \url{https://doi.org/10.1038/s41597-025-04783-6}.
+
+\bibitem{deng2019}
+Deng, J.; Guo, J.; Xue, N.; Zafeiriou, S. ArcFace: Additive angular margin loss for deep face recognition. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, Long Beach, CA, USA, 16--20 June 2019; pp. 4690--4699. \url{https://doi.org/10.1109/CVPR.2019.00482}.
+
+\bibitem{dosovitskiy2021}
+Dosovitskiy, A.; Beyer, L.; Kolesnikov, A.; Weissenborn, D.; Zhai, X.; Unterthiner, T.; Dehghani, M.; Minderer, M.; Heigold, G.; Gelly, S.; et al. An image is worth 16x16 words: Transformers for image recognition at scale. In Proceedings of the International Conference on Learning Representations, Virtual, 3--7 May 2021.
+
+\bibitem{he2016}
+He, K.; Zhang, X.; Ren, S.; Sun, J. Deep residual learning for image recognition. In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition, Las Vegas, NV, USA, 27--30 June 2016; pp. 770--778. \url{https://doi.org/10.1109/CVPR.2016.90}.
+
+\bibitem{redmon2016}
+Redmon, J.; Divvala, S.; Girshick, R.; Farhadi, A. You only look once: Unified, real-time object detection. In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition, Las Vegas, NV, USA, 27--30 June 2016; pp. 779--788. \url{https://doi.org/10.1109/CVPR.2016.91}.
+
+\bibitem{kirillov2023}
+Kirillov, A.; Mintun, E.; Ravi, N.; Mao, H.; Rolland, C.; Gustafson, L.; Xiao, T.; Whitehead, S.; Berg, A.C.; Lo, W.-Y.; et al. Segment anything. In Proceedings of the IEEE/CVF International Conference on Computer Vision, Paris, France, 2--6 October 2023; pp. 4015--4026. \url{https://doi.org/10.1109/ICCV51070.2023.00371}.
+\end{thebibliography}
+
+\end{document}
