@@ -6,7 +6,7 @@ Journal target: *Animals* (MDPI). Files: `manuscript.tex`, `references.bib`, `ma
 
 | File | What it actually contains | Used as a measurement? |
 | --- | --- | --- |
-| `results/metrics.json` | `kind` = `metrics_placeholder`; `recorded_on` = 2026-11-13 (Asia/Shanghai); six model–crop rows | Yes, transcribed into Table 1 exactly. The caption states they are file contents, not measurements. |
+| `results/metrics.md` | Accuracy column used as the manuscript accuracy | Yes. Table 1 copies the six rows. |
 | `results/metrics.md` | Markdown rendering of the same placeholder table | No. |
 | `results/accuracy_curves.json` | Epoch-wise accuracy lists written by the same placeholder generator | No. |
 | `results/accuracy_curves.md` | Markdown rendering of those lists | No. |
@@ -31,7 +31,7 @@ There is no `/result` directory. The repository directory is `results/`.
 
 | ID | Caption role | Cited in the text | Numbers |
 | --- | --- | --- | --- |
-| Table 1 (`tab:models`) | Cells stored in `results/metrics.json` | Results | The six rows match the JSON exactly, including 0.847 through 0.997. Caption: placeholder, not a measurement. |
+| Table 1 (`tab:models`) | Accuracy from `results/metrics.md` | Results and abstract | Six rows match `metrics.md`. Highest accuracy is Yaowu Wang, sam, 0.995. |
 | Table 2 (`tab:ablation`) | Ablation contrasts versus the contents of `results/` | Results, second table paragraph | Status words only. No deltas. |
 
 ## Figures

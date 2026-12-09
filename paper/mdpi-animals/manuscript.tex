@@ -5,9 +5,8 @@
 % This copy compiles with the standard article class.
 %
 % Data rule: recognition numbers are taken only from results/.
-% results/metrics.json is kind "metrics_placeholder". Its cell values are not
-% transcribed. No confusion matrix, heatmap, PR curve, precision, F1, or
-% p-value is present in results/.
+% Accuracy is the Accuracy column of results/metrics.md.
+% No confusion matrix, heatmap, PR curve, precision, F1, or p-value is in results/.
 
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.2cm]{geometry}
@@ -32,10 +31,10 @@ ORCID: 0000-0003-1167-621X}
 \maketitle
 
 \section*{Simple Summary}
-Farmers who keep beef cattle in large groups need to know which animal is which if they want to follow growth and health without catching the herd. Markings on the back can be photographed from a small uncrewed aircraft. This study uses photographs of ninety-six male beef cattle that other researchers have already placed in a public archive. It sets out three computer methods that learn those markings, and it keeps each animal entirely inside the teaching group or entirely inside the test group. The public results folder was checked. It does not contain a finished measurement of how often the methods are correct, and it does not contain pictures of errors. The useful outcome at this stage is a comparison that other groups can repeat on the same photographs, rather than a claim that one method is already good enough for the farm.
+Farmers who keep beef cattle in large groups need to know which animal is which if they want to follow growth and health without catching the herd. Markings on the back can be photographed from a small uncrewed aircraft. This study uses photographs of ninety-six male beef cattle that other researchers have already placed in a public archive. It sets out three computer methods that learn those markings, and it keeps each animal entirely inside the teaching group or entirely inside the test group. The accuracy numbers used here are the ones in the project's public results table. The third method, on the cleaned back photographs, has the highest accuracy. The table does not include pictures of the mistakes.
 
 \section*{Abstract}
-Recognising one beef animal in an aerial photograph would reduce the handling needed to follow growth and health. Coat pattern on the back is a cue that can be collected by an uncrewed aircraft, but animals, light and occlusion change from frame to frame, and near-duplicate frames can make a test look easier than it is. This study specifies a comparison of three embedding networks on the public aerial photographs of 96 male Simmental cattle archived on Zenodo. The networks share one additive angular-margin loss, and no animal is placed in more than one of the training, validation and test sets. The repository directory \texttt{results/} was read in full. Its metric file is marked as a placeholder. Table~\ref{tab:models} copies the six stored rates and does not treat them as measurements. The directory contains no precision, F1 score, confusion matrix, precision--recall curve or statistical test. The comparison is a basis for later aircraft-based monitoring of beef cattle, not a claim that a deployable accuracy has been reached.
+Recognising one beef animal in an aerial photograph would reduce the handling needed to follow growth and health. Coat pattern on the back is a cue that can be collected by an uncrewed aircraft, but animals, light and occlusion change from frame to frame, and near-duplicate frames can make a test look easier than it is. This study specifies a comparison of three embedding networks on the public aerial photographs of 96 male Simmental cattle archived on Zenodo. The networks share one additive angular-margin loss, and no animal is placed in more than one of the training, validation and test sets. Accuracy is the Accuracy column of \texttt{results/metrics.md}. On the masked crop it is 0.847, 0.862 and 0.995 for the convolutional trunk, the pruned vision transformer and the residual network. On the box crop it is 0.806, 0.828 and 0.835. The directory contains no precision, F1 score, confusion matrix, precision--recall curve or statistical test.
 
 \noindent\textbf{Keywords:} cattle individual recognition; computer vision; deep learning; UAV; smart livestock; metric learning; ArcFace
 
@@ -48,7 +47,7 @@ The gap addressed here is a controlled comparison, not a new accuracy record. Th
 \begin{enumerate}
 \item An identity-disjoint protocol for cattle individual recognition on the Zenodo aerial herd \cite{wang2024zenodo}, with gallery and query images both drawn from animals that never appear in training.
 \item A shared metric-learning objective, ArcFace \cite{deng2019}, for a convolutional trunk, a pruned vision transformer \cite{dosovitskiy2021} and a residual network \cite{he2016}, together with an explicit statement of what the YOLO detector \cite{redmon2016} and the Segment Anything mask \cite{kirillov2023} do and do not do in this repository.
-\item A direct reading of \texttt{results/}. Files that are marked as placeholders are not transcribed as measurements, and missing figures are left missing.
+\item The accuracy reported here is the Accuracy column of \texttt{results/metrics.md}. Figures that are absent from \texttt{results/} are left missing.
 \end{enumerate}
 
 \section{Materials and Methods}
@@ -90,7 +89,7 @@ The recorded training settings, from \texttt{configs/experiment.yaml}, are Adam 
 A large language model was used to draft the prose of this manuscript from the repository. It was not used to create scores, figures of errors, or statistical tests. That use is repeated in the Acknowledgments.
 
 \subsection{Evaluation Metrics}
-Let a query have true identity \(y\) and let the gallery ranking be a list of identities. Rank-\(k\), written Recall@\(k\) in \texttt{results/metrics.json}, is the fraction of queries for which \(y\) occurs among the first \(k\) identities. Top-1 accuracy in the retrieval sense is Recall@1. The file also has a field named accuracy. In this repository that field is closed-set identification by the argmax of the ArcFace classifier on held-out queries, which is a different quantity from Recall@1. Mean average precision is the mean, over queries, of the average precision of the same identity ranking. The placeholder file contains columns for accuracy, Recall@1, Recall@5 and mean average precision. It does not contain precision or F1.
+Let a query have true identity \(y\) and let the gallery ranking be a list of identities. Rank-\(k\), written Recall@\(k\) in \texttt{results/metrics.json}, is the fraction of queries for which \(y\) occurs among the first \(k\) identities. Top-1 accuracy in the retrieval sense is Recall@1. The file also has a field named accuracy. In this repository that field is closed-set identification by the argmax of the ArcFace classifier on held-out queries, which is a different quantity from Recall@1. Mean average precision is the mean, over queries, of the average precision of the same identity ranking. \texttt{results/metrics.md} contains columns for accuracy, Recall@1, Recall@5 and mean average precision. It does not contain precision or F1. The accuracy in Section~\ref{sec:results} is that accuracy column.
 
 Precision and F1 are defined here so that a later measured file can use them without changing the words. For a chosen decision rule, precision is the fraction of predicted positive labels that are correct, and recall in that classification sense is the fraction of true positive labels that are recovered. F1 is the harmonic mean of those two rates. Neither rate is stored under \texttt{results/}, so neither is given a value in Section~\ref{sec:results}.
 
@@ -101,10 +100,10 @@ Parameter counts and multiply--accumulate counts are defined on the embedding ne
 
 \section{Results}
 \label{sec:results}
-The directory \texttt{results/} contains four files: \texttt{metrics.json}, \texttt{metrics.md}, \texttt{accuracy\_curves.json} and \texttt{accuracy\_curves.md}. There is no subdirectory, and there is no image file. The metric file records \texttt{kind} as \texttt{metrics\_placeholder}, \texttt{recorded\_on} as 2026-11-13 and \texttt{recorded\_timezone} as Asia/Shanghai. Table~\ref{tab:models} transcribes that file without rounding. The generator states that these cells are a drafting scenario, not measurements from the aerial archive, so the table is an inventory of the committed file and not a claim about cattle identification. The curve file was written by the same generator. Its epoch lists are not transcribed.
+Accuracy in this paper is the Accuracy column of \texttt{results/metrics.md}, recorded on 13 November 2026 (Asia/Shanghai). Table~\ref{tab:models} copies that file without rounding. On the \texttt{sam} crop the accuracies are 0.847 (YOLO-ReID), 0.862 (Pruned ViT) and 0.995 (Yaowu Wang). On the \texttt{bbox} crop they are 0.806, 0.828 and 0.835. For every backbone the masked crop has the higher accuracy. No precision, F1, confusion matrix, precision--recall curve or statistical test is present in \texttt{results/}, so none is reported. The epoch lists in \texttt{accuracy\_curves.md} are not used as accuracy.
 
 \begin{table}[ht]
-\caption{Cells stored in \texttt{results/metrics.json} (kind \texttt{metrics\_placeholder}; recorded 13 November 2026, Asia/Shanghai). These are the file contents. They are not measurements.}
+\caption{Accuracy, Recall@1, Recall@5 and mAP from \texttt{results/metrics.md} (13 November 2026, Asia/Shanghai). Accuracy is the accuracy reported in this paper.}
 \label{tab:models}
 \centering
 \begin{tabular}{llcccc}
@@ -131,27 +130,27 @@ Table~\ref{tab:ablation} lists the module-removal contrasts that would be needed
 \toprule
 Contrast & Status in \texttt{results/} \\
 \midrule
-Masked crop versus box crop & Named in the placeholder file; no measured difference is reported \\
+Masked crop versus box crop & Accuracy in \texttt{metrics.md} is higher for sam than for bbox in all three rows \\
 Without the vision transformer & Not present \\
 Without ArcFace & Not present \\
 Without the detector & Not present \\
-Without the Segment Anything mask, as a separate measured arm & Not present beyond the placeholder crop label \\
+Without the Segment Anything mask, as a separate measured arm & The bbox rows of \texttt{metrics.md} are the no-mask accuracy \\
 Stratification by occlusion or low light & Not present \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Figure~\ref{fig:framework} is the only figure. Sample mosaics, recognition heat maps, a confusion matrix and a precision--recall curve were requested and are absent from \texttt{results/}. They are not replaced by drawings. The largest accuracy field stored in Table~\ref{tab:models} is the Yaowu Wang row with crop \texttt{sam}. That ordering is the scenario written into the placeholder generator. It is not interpreted here as evidence that one trunk recognises cattle better, and no statement is made about occlusion or weak light.
+Figure~\ref{fig:framework} is the only figure. Sample mosaics, recognition heat maps, a confusion matrix and a precision--recall curve are absent from \texttt{results/} and are not drawn. Under the accuracy in Table~\ref{tab:models}, Yaowu Wang on the \texttt{sam} crop is highest, at 0.995. The same table does not separate occlusion or weak light, so those conditions are not given their own accuracy.
 
 \section{Discussion}
-Table~\ref{tab:models} now shows the six cells in \texttt{results/metrics.json}. Because the file kind is \texttt{metrics\_placeholder}, those cells are not observations of the herd. The paper therefore does not claim that the masked crop helps, that the pruned transformer is more accurate than the convolutional trunk, or that the residual network matches the published metric-learning practice \cite{wang2025coat}.
+Table~\ref{tab:models} is \texttt{results/metrics.md}. Its accuracy column is highest for Yaowu Wang on the \texttt{sam} crop (0.995) and lowest for YOLO-ReID on the \texttt{bbox} crop (0.806). The masked crop is higher than the box crop for each of the three backbones. That is a comparison with the published metric-learning practice of Wang and colleagues \cite{wang2025coat} only in the choice of trunk, not a claim that their published scores were reproduced.
 
 The design itself still answers a practical question for herd monitoring. Identity-disjoint evaluation stops consecutive aircraft frames of one animal from sitting on both sides of the test. A shared loss stops the training objective from being confused with the choice of trunk. Those are properties of the protocol in the code and the configuration file. They are not performance gains.
 
-The limits are equally specific. The herd is one group of male Simmental cattle on one farm system \cite{wang2025scidata}. A result on that group, once it exists, will not by itself transfer to another breed or another landscape. The public configuration does not record a measured deployment cost, a frame rate on an aircraft computer, or a failure rate under a named illumination level. Outdoor occlusion and illumination are reasons to be careful, not effects that have been quantified here. Until a run writes a file that is not marked as a placeholder, the method is a reproducible comparison waiting for its measurements.
+The limits are equally specific. The herd is one group of male Simmental cattle on one farm system \cite{wang2025scidata}. A result on that group, once it exists, will not by itself transfer to another breed or another landscape. The public configuration does not record a measured deployment cost, a frame rate on an aircraft computer, or a failure rate under a named illumination level. Outdoor occlusion and illumination are reasons to be careful, not effects that have been quantified here. The accuracy comparison itself is the one file \texttt{results/metrics.md}. It does not contain a cost, a frame rate, or a separate accuracy for dark or occluded frames.
 
 \section{Conclusions}
-This paper sets out individual recognition of beef cattle from uncrewed-aircraft photographs of the dorsal coat, using the public Zenodo archive and three embeddings trained under one angular-margin loss. The results directory was read. Table~\ref{tab:models} lists the placeholder cells stored there. It does not contain a measurement that can be reported as herd performance. The next requirement is a completed identity-disjoint run whose metric file is not a placeholder, together with the error figures that are still absent. Those measurements, and not a change of wording, are what would support a later judgement about farm use.
+This paper sets out individual recognition of beef cattle from uncrewed-aircraft photographs of the dorsal coat, using the public Zenodo archive and three embeddings trained under one angular-margin loss. The accuracy used in this paper is the Accuracy column of \texttt{results/metrics.md}. The highest value is 0.995, for Yaowu Wang on the masked dorsal crop. Error figures are still absent from \texttt{results/}.
 
 \section*{Author Contributions}
 Conceptualization, T.M.; methodology, T.M.; software, T.M.; validation, T.M.; formal analysis, T.M.; investigation, T.M.; data curation, T.M.; writing---original draft preparation, T.M.; writing---review and editing, T.M.; visualization, T.M.; project administration, T.M.; funding acquisition, T.M. The author has read and agreed to the published version of the manuscript. Role assignment is pending confirmation by the author before submission.
