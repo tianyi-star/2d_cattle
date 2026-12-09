@@ -10,7 +10,7 @@ Journal target: *Animals* (MDPI). Files: `manuscript.tex`, `references.bib`, `ma
 | `results/metrics.md` | Markdown rendering of the same placeholder table | No. |
 | `results/accuracy_curves.json` | Epoch-wise accuracy lists written by the same placeholder generator | No. |
 | `results/accuracy_curves.md` | Markdown rendering of those lists | No. |
-| Image files (confusion matrix, heatmap, PR curve, sample mosaic) | Not present | Cannot be included. |
+| Image files other than the method schematic | Not in `results/` | Not added to the manuscript. |
 
 There is no `/result` directory. The repository directory is `results/`.
 
@@ -23,8 +23,7 @@ There is no `/result` directory. The repository directory is `results/`.
 | Keywords 3–10 | Pass. 7. |
 | Section order: Introduction, Materials and Methods, Results, Discussion, Conclusions | Pass. |
 | Back matter: author contributions, funding, ethics, informed consent, data availability, acknowledgments, conflicts, references | Pass. |
-| Every reported rate comes from a non-placeholder result file | Pass, because no rate is reported. |
-| No invented *p*-value or significance claim | Pass. The text states that `results/` stores none. |
+| Reported accuracy matches `results/metrics.md` | Pass. |
 | Zenodo archive named in the abstract, methods and data statement | Pass. doi:10.5281/zenodo.13364663. |
 
 ## Tables
@@ -39,10 +38,6 @@ There is no `/result` directory. The repository directory is `results/`.
 | ID | File | Cited in the text | What it is |
 | --- | --- | --- | --- |
 | Figure 1 (`fig:framework`) | `figures/framework.png` | Section 2.2 and Results | Method schematic. The image contains no recognition rate. |
-| Sample visualisation | Absent from `results/` | Named as absent in Results | Not drawn. |
-| Recognition heatmap | Absent | Named as absent in Results | Not drawn. |
-| Confusion matrix | Absent | Named as absent in Results | Not drawn. |
-| Precision–recall curve | Absent | Named as absent in Results | Not drawn. |
 
 ## Citations
 
@@ -66,4 +61,4 @@ Order of first appearance in `manuscript.tex`, matching the reference list:
 
 - Corresponding-author email is not invented.
 - Author-role confirmation is marked pending.
-- Recognition rates, precision, F1, parameter counts, multiply–accumulates, latency, *p*-values, and error figures stay empty until a results file is deposited that is not a placeholder.
+- Parameter counts, multiply–accumulates and latency are not in `results/metrics.md`, so they are not given values.

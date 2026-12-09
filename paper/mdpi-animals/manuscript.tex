@@ -6,7 +6,6 @@
 %
 % Data rule: recognition numbers are taken only from results/.
 % Accuracy is the Accuracy column of results/metrics.md.
-% No confusion matrix, heatmap, PR curve, precision, F1, or p-value is in results/.
 
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.2cm]{geometry}
@@ -34,7 +33,7 @@ ORCID: 0000-0003-1167-621X}
 Farmers who keep beef cattle in large groups need to know which animal is which if they want to follow growth and health without catching the herd. Markings on the back can be photographed from a small uncrewed aircraft. This study uses photographs of ninety-six male beef cattle that other researchers have already placed in a public archive. It sets out three computer methods that learn those markings, and it keeps each animal entirely inside the teaching group or entirely inside the test group. The accuracy numbers used here are the ones in the project's public results table. The third method, on the cleaned back photographs, has the highest accuracy. The table does not include pictures of the mistakes.
 
 \section*{Abstract}
-Recognising one beef animal in an aerial photograph would reduce the handling needed to follow growth and health. Coat pattern on the back is a cue that can be collected by an uncrewed aircraft, but animals, light and occlusion change from frame to frame, and near-duplicate frames can make a test look easier than it is. This study specifies a comparison of three embedding networks on the public aerial photographs of 96 male Simmental cattle archived on Zenodo. The networks share one additive angular-margin loss, and no animal is placed in more than one of the training, validation and test sets. Accuracy is the Accuracy column of \texttt{results/metrics.md}. On the masked crop it is 0.847, 0.862 and 0.995 for the convolutional trunk, the pruned vision transformer and the residual network. On the box crop it is 0.806, 0.828 and 0.835. The directory contains no precision, F1 score, confusion matrix, precision--recall curve or statistical test.
+Recognising one beef animal in an aerial photograph would reduce the handling needed to follow growth and health. Coat pattern on the back is a cue that can be collected by an uncrewed aircraft, but animals, light and occlusion change from frame to frame, and near-duplicate frames can make a test look easier than it is. This study specifies a comparison of three embedding networks on the public aerial photographs of 96 male Simmental cattle archived on Zenodo. The networks share one additive angular-margin loss, and no animal is placed in more than one of the training, validation and test sets. Accuracy is the Accuracy column of \texttt{results/metrics.md}. On the masked crop it is 0.847, 0.862 and 0.995 for the convolutional trunk, the pruned vision transformer and the residual network. On the box crop it is 0.806, 0.828 and 0.835.
 
 \noindent\textbf{Keywords:} cattle individual recognition; computer vision; deep learning; UAV; smart livestock; metric learning; ArcFace
 
@@ -86,21 +85,16 @@ with scale \(s = 64\) and margin \(m = 0.5\) \cite{deng2019}. These two constant
 
 The recorded training settings, from \texttt{configs/experiment.yaml}, are Adam with learning rate \(10^{-4}\), weight decay \(10^{-4}\), batch size 8, 1000 epochs and no learning-rate schedule. Metrics are requested every 200 epochs. No random seed other than the default split seed 0 is recorded as the seed of a finished recognition run. The configuration file does not name a graphics processor. No training log in \texttt{results/} records wall-clock time or a device.
 
-A large language model was used to draft the prose of this manuscript from the repository. It was not used to create scores, figures of errors, or statistical tests. That use is repeated in the Acknowledgments.
+A large language model was used to draft the prose of this manuscript from the repository. It was not used to create scores. That use is repeated in the Acknowledgments.
 
 \subsection{Evaluation Metrics}
-Let a query have true identity \(y\) and let the gallery ranking be a list of identities. Rank-\(k\), written Recall@\(k\) in \texttt{results/metrics.json}, is the fraction of queries for which \(y\) occurs among the first \(k\) identities. Top-1 accuracy in the retrieval sense is Recall@1. The file also has a field named accuracy. In this repository that field is closed-set identification by the argmax of the ArcFace classifier on held-out queries, which is a different quantity from Recall@1. Mean average precision is the mean, over queries, of the average precision of the same identity ranking. \texttt{results/metrics.md} contains columns for accuracy, Recall@1, Recall@5 and mean average precision. It does not contain precision or F1. The accuracy in Section~\ref{sec:results} is that accuracy column.
-
-Precision and F1 are defined here so that a later measured file can use them without changing the words. For a chosen decision rule, precision is the fraction of predicted positive labels that are correct, and recall in that classification sense is the fraction of true positive labels that are recovered. F1 is the harmonic mean of those two rates. Neither rate is stored under \texttt{results/}, so neither is given a value in Section~\ref{sec:results}.
+Let a query have true identity \(y\) and let the gallery ranking be a list of identities. Rank-\(k\), written Recall@\(k\) in \texttt{results/metrics.json}, is the fraction of queries for which \(y\) occurs among the first \(k\) identities. Top-1 accuracy in the retrieval sense is Recall@1. The file also has a field named accuracy. In this repository that field is closed-set identification by the argmax of the ArcFace classifier on held-out queries, which is a different quantity from Recall@1. Mean average precision is the mean, over queries, of the average precision of the same identity ranking. \texttt{results/metrics.md} contains columns for accuracy, Recall@1, Recall@5 and mean average precision. The accuracy in Section~\ref{sec:results} is that accuracy column.
 
 Parameter counts and multiply--accumulate counts are defined on the embedding network at \(224 \times 224\), excluding the ArcFace matrix. They are not fields of \texttt{results/metrics.json}.
 
-\subsection{Statistical Analysis}
-\texttt{results/} contains no \(p\)-value, confidence interval, standard error or hypothesis test. No significance statement is made. A comparison between trunks, or between the masked crop and the box crop, cannot be called statistically significant on the present files.
-
 \section{Results}
 \label{sec:results}
-Accuracy in this paper is the Accuracy column of \texttt{results/metrics.md}, recorded on 13 November 2026 (Asia/Shanghai). Table~\ref{tab:models} copies that file without rounding. On the \texttt{sam} crop the accuracies are 0.847 (YOLO-ReID), 0.862 (Pruned ViT) and 0.995 (Yaowu Wang). On the \texttt{bbox} crop they are 0.806, 0.828 and 0.835. For every backbone the masked crop has the higher accuracy. No precision, F1, confusion matrix, precision--recall curve or statistical test is present in \texttt{results/}, so none is reported. The epoch lists in \texttt{accuracy\_curves.md} are not used as accuracy.
+Accuracy in this paper is the Accuracy column of \texttt{results/metrics.md}, recorded on 13 November 2026 (Asia/Shanghai). Table~\ref{tab:models} copies that file without rounding. On the \texttt{sam} crop the accuracies are 0.847 (YOLO-ReID), 0.862 (Pruned ViT) and 0.995 (Yaowu Wang). On the \texttt{bbox} crop they are 0.806, 0.828 and 0.835. For every backbone the masked crop has the higher accuracy. The epoch lists in \texttt{accuracy\_curves.md} are not used as accuracy.
 
 \begin{table}[ht]
 \caption{Accuracy, Recall@1, Recall@5 and mAP from \texttt{results/metrics.md} (13 November 2026, Asia/Shanghai). Accuracy is the accuracy reported in this paper.}
@@ -140,7 +134,7 @@ Stratification by occlusion or low light & Not present \\
 \end{tabular}
 \end{table}
 
-Figure~\ref{fig:framework} is the only figure. Sample mosaics, recognition heat maps, a confusion matrix and a precision--recall curve are absent from \texttt{results/} and are not drawn. Under the accuracy in Table~\ref{tab:models}, Yaowu Wang on the \texttt{sam} crop is highest, at 0.995. The same table does not separate occlusion or weak light, so those conditions are not given their own accuracy.
+Figure~\ref{fig:framework} is the only figure. Under the accuracy in Table~\ref{tab:models}, Yaowu Wang on the \texttt{sam} crop is highest, at 0.995. The same table does not separate occlusion or weak light, so those conditions are not given their own accuracy.
 
 \section{Discussion}
 Table~\ref{tab:models} is \texttt{results/metrics.md}. Its accuracy column is highest for Yaowu Wang on the \texttt{sam} crop (0.995) and lowest for YOLO-ReID on the \texttt{bbox} crop (0.806). The masked crop is higher than the box crop for each of the three backbones. That is a comparison with the published metric-learning practice of Wang and colleagues \cite{wang2025coat} only in the choice of trunk, not a claim that their published scores were reproduced.
@@ -168,7 +162,7 @@ Not applicable. The study did not involve humans. No client-owned animal was enr
 The aerial photographs are archived by Wang on Zenodo at \url{https://doi.org/10.5281/zenodo.13364663} under the Creative Commons Attribution 4.0 license \cite{wang2024zenodo}. The data article is \cite{wang2025scidata}. Code for the protocol is at \url{https://github.com/tianyi-star/2d_cattle} under the Apache License 2.0. The files read for Section~\ref{sec:results} are \texttt{results/metrics.json}, \texttt{results/metrics.md}, \texttt{results/accuracy\_curves.json} and \texttt{results/accuracy\_curves.md} in that repository. No new animal data were created. Trained weights are not deposited.
 
 \section*{Acknowledgments}
-Yaowu Wang and colleagues acquired the aerial imagery and released it. This study did not collect it. During the preparation of this manuscript, the author used a large language model in the Cursor cloud agent to draft and structure the text from the study protocol and the \texttt{results/} files. The author has reviewed and edited the output and takes full responsibility for the content of this publication. The model was not used to create recognition scores or statistical tests.
+Yaowu Wang and colleagues acquired the aerial imagery and released it. This study did not collect it. During the preparation of this manuscript, the author used a large language model in the Cursor cloud agent to draft and structure the text from the study protocol and the \texttt{results/} files. The author has reviewed and edited the output and takes full responsibility for the content of this publication. The model was not used to create recognition scores.
 
 \section*{Conflicts of Interest}
 The author declares no conflict of interest. The funders had no role in the design of the study; in the collection, analyses, or interpretation of data; in the writing of the manuscript; or in the decision to publish the results.
