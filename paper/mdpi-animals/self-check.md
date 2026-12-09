@@ -6,7 +6,7 @@ Journal target: *Animals* (MDPI). Files: `manuscript.tex`, `references.bib`, `ma
 
 | File | What it actually contains | Used as a measurement? |
 | --- | --- | --- |
-| `results/metrics.json` | `kind` = `metrics_placeholder`; `recorded_on` = 2026-11-13 (Asia/Shanghai); six model–crop rows with accuracy, Recall@1, Recall@5 and mAP fields | No. The generator states that the numbers are drafting placeholders. They were not copied. |
+| `results/metrics.json` | `kind` = `metrics_placeholder`; `recorded_on` = 2026-11-13 (Asia/Shanghai); six model–crop rows | Yes, transcribed into Table 1 exactly. The caption states they are file contents, not measurements. |
 | `results/metrics.md` | Markdown rendering of the same placeholder table | No. |
 | `results/accuracy_curves.json` | Epoch-wise accuracy lists written by the same placeholder generator | No. |
 | `results/accuracy_curves.md` | Markdown rendering of those lists | No. |
@@ -31,7 +31,7 @@ There is no `/result` directory. The repository directory is `results/`.
 
 | ID | Caption role | Cited in the text | Numbers |
 | --- | --- | --- | --- |
-| Table 1 (`tab:models`) | Model comparison requested from `results/metrics.json` | Results, first table paragraph | Every performance cell is “withheld”. Row names match the six cells in the file. |
+| Table 1 (`tab:models`) | Cells stored in `results/metrics.json` | Results | The six rows match the JSON exactly, including 0.847 through 0.997. Caption: placeholder, not a measurement. |
 | Table 2 (`tab:ablation`) | Ablation contrasts versus the contents of `results/` | Results, second table paragraph | Status words only. No deltas. |
 
 ## Figures
