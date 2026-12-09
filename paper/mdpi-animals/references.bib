@@ -1,3 +1,71 @@
+% References for the MDPI Animals manuscript.
+% Bibliographic data checked against Crossref (journal and proceedings records)
+% and the Zenodo API (dataset record) on 9 December 2026.
+
+@article{meng2025,
+  author  = {Meng, Hua and Zhang, Lina and Yang, Fan and Hai, Lan and Wei, Yuxing and Zhu, Lin and Zhang, Jue},
+  title   = {Livestock Biometrics Identification Using Computer Vision Approaches: A Review},
+  journal = {Agriculture},
+  year    = {2025},
+  volume  = {15},
+  number  = {1},
+  pages   = {102},
+  doi     = {10.3390/agriculture15010102}
+}
+
+@article{adam2025,
+  author  = {Adam, Muhammad and Song, Jianchao and Yu, Wei and Li, Qingqing},
+  title   = {Deep Learning Approaches for Automatic Livestock Detection in {UAV} Imagery: State-of-the-Art and Future Directions},
+  journal = {Future Internet},
+  year    = {2025},
+  volume  = {17},
+  number  = {9},
+  pages   = {431},
+  doi     = {10.3390/fi17090431}
+}
+
+@article{barbedo2019,
+  author  = {Barbedo, Jayme Garcia Arnal and Koenigkan, Luciano Vieira and Santos, Thiago Teixeira and Santos, Patr{\'i}cia Menezes},
+  title   = {A Study on the Detection of Cattle in {UAV} Images Using Deep Learning},
+  journal = {Sensors},
+  year    = {2019},
+  volume  = {19},
+  number  = {24},
+  pages   = {5436},
+  doi     = {10.3390/s19245436}
+}
+
+@article{shao2020,
+  author  = {Shao, Wen and Kawakami, Rei and Yoshihashi, Ryota and You, Shaodi and Kawase, Hidemichi and Naemura, Takeshi},
+  title   = {Cattle detection and counting in {UAV} images based on convolutional neural networks},
+  journal = {International Journal of Remote Sensing},
+  year    = {2020},
+  volume  = {41},
+  number  = {1},
+  pages   = {31--52},
+  doi     = {10.1080/01431161.2019.1624858}
+}
+
+@article{xu2020,
+  author  = {Xu, Beibei and Wang, Wensheng and Falzon, Greg and Kwan, Paul and Guo, Leifeng and Chen, Guipeng and Tait, Amy and Schneider, Derek},
+  title   = {Automated cattle counting using {Mask R-CNN} in quadcopter vision system},
+  journal = {Computers and Electronics in Agriculture},
+  year    = {2020},
+  volume  = {171},
+  pages   = {105300},
+  doi     = {10.1016/j.compag.2020.105300}
+}
+
+@inproceedings{andrew2017,
+  author    = {Andrew, William and Greatwood, Colin and Burghardt, Tilo},
+  title     = {Visual Localisation and Individual Identification of {Holstein Friesian} Cattle via Deep Learning},
+  booktitle = {{IEEE International Conference on Computer Vision Workshops (ICCVW)}},
+  address   = {Venice, Italy},
+  year      = {2017},
+  pages     = {2850--2859},
+  doi       = {10.1109/ICCVW.2017.336}
+}
+
 @article{andrew2021,
   author  = {Andrew, William and Gao, Jing and Mullan, Siobhan and Campbell, Neill and Dowsey, Andrew W. and Burghardt, Tilo},
   title   = {Visual identification of individual {Holstein-Friesian} cattle via deep metric learning},
@@ -8,8 +76,19 @@
   doi     = {10.1016/j.compag.2021.106133}
 }
 
+@article{mucher2022,
+  author  = {M{\"u}cher, C. A. and Los, S. and Franke, G. J. and Kamphuis, C.},
+  title   = {Detection, identification and posture recognition of cattle with satellites, aerial photography and {UAVs} using deep learning techniques},
+  journal = {International Journal of Remote Sensing},
+  year    = {2022},
+  volume  = {43},
+  number  = {7},
+  pages   = {2377--2392},
+  doi     = {10.1080/01431161.2022.2051634}
+}
+
 @article{wang2025coat,
-  author  = {Wang, Yaowu and M{\"u}cher, C. A. and Wang, Kaiwen and Wang, Wensheng and Kooistra, Lammert},
+  author  = {Wang, Yaowu and M{\"u}cher, Sander and Wang, Kaiwen and Wang, Wensheng and Kooistra, Lammert},
   title   = {Deep metric learning for individual cattle identification using coat patterns: Proposal for a best practice},
   journal = {Computers and Electronics in Agriculture},
   year    = {2025},
@@ -20,11 +99,12 @@
 
 @misc{wang2024zenodo,
   author       = {Wang, Yaowu},
-  title        = {Dataset for cattle growth monitoring in {PLF} using {UAV}-based {LiDAR}},
+  title        = {Dataset for Cattle Growth Monitoring in {PLF} Using {UAV}-Based {LiDAR}},
+  howpublished = {Zenodo},
   year         = {2024},
-  publisher    = {Zenodo},
   doi          = {10.5281/zenodo.13364663},
-  url          = {https://doi.org/10.5281/zenodo.13364663}
+  url          = {https://doi.org/10.5281/zenodo.13364663},
+  note         = {Accessed on 13 November 2026}
 }
 
 @article{wang2025scidata,
@@ -37,50 +117,77 @@
   doi     = {10.1038/s41597-025-04783-6}
 }
 
-@inproceedings{deng2019,
-  author    = {Deng, Jiankang and Guo, Jia and Xue, Niannan and Zafeiriou, Stefanos},
-  title     = {{ArcFace}: Additive angular margin loss for deep face recognition},
-  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
-  year      = {2019},
-  pages     = {4690--4699},
-  address   = {Long Beach, CA, USA},
-  doi       = {10.1109/CVPR.2019.00482}
-}
-
-@inproceedings{dosovitskiy2021,
-  author    = {Dosovitskiy, Alexey and Beyer, Lucas and Kolesnikov, Alexander and Weissenborn, Dirk and Zhai, Xiaohua and Unterthiner, Thomas and Dehghani, Mostafa and Minderer, Matthias and Heigold, Georg and Gelly, Sylvain and Uszkoreit, Jakob and Houlsby, Neil},
-  title     = {An image is worth 16x16 words: Transformers for image recognition at scale},
-  booktitle = {Proceedings of the International Conference on Learning Representations},
-  year      = {2021},
-  address   = {Virtual}
-}
-
-@inproceedings{he2016,
-  author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},
-  title     = {Deep residual learning for image recognition},
-  booktitle = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition},
-  year      = {2016},
-  pages     = {770--778},
-  address   = {Las Vegas, NV, USA},
-  doi       = {10.1109/CVPR.2016.90}
-}
-
 @inproceedings{redmon2016,
   author    = {Redmon, Joseph and Divvala, Santosh and Girshick, Ross and Farhadi, Ali},
-  title     = {You only look once: Unified, real-time object detection},
-  booktitle = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition},
+  title     = {You Only Look Once: Unified, Real-Time Object Detection},
+  booktitle = {{IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}},
+  address   = {Las Vegas, NV, USA},
   year      = {2016},
   pages     = {779--788},
-  address   = {Las Vegas, NV, USA},
   doi       = {10.1109/CVPR.2016.91}
 }
 
 @inproceedings{kirillov2023,
   author    = {Kirillov, Alexander and Mintun, Eric and Ravi, Nikhila and Mao, Hanzi and Rolland, Chloe and Gustafson, Laura and Xiao, Tete and Whitehead, Spencer and Berg, Alexander C. and Lo, Wan-Yen and Doll{\'a}r, Piotr and Girshick, Ross},
-  title     = {Segment anything},
-  booktitle = {Proceedings of the IEEE/CVF International Conference on Computer Vision},
-  year      = {2023},
-  pages     = {4015--4026},
+  title     = {Segment Anything},
+  booktitle = {{IEEE/CVF International Conference on Computer Vision (ICCV)}},
   address   = {Paris, France},
+  year      = {2023},
+  pages     = {3992--4003},
   doi       = {10.1109/ICCV51070.2023.00371}
+}
+
+@inproceedings{he2016,
+  author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},
+  title     = {Deep Residual Learning for Image Recognition},
+  booktitle = {{IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}},
+  address   = {Las Vegas, NV, USA},
+  year      = {2016},
+  pages     = {770--778},
+  doi       = {10.1109/CVPR.2016.90}
+}
+
+@inproceedings{dosovitskiy2021,
+  author    = {Dosovitskiy, Alexey and Beyer, Lucas and Kolesnikov, Alexander and Weissenborn, Dirk and Zhai, Xiaohua and Unterthiner, Thomas and Dehghani, Mostafa and Minderer, Matthias and Heigold, Georg and Gelly, Sylvain and Uszkoreit, Jakob and Houlsby, Neil},
+  title     = {An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale},
+  booktitle = {{International Conference on Learning Representations (ICLR)}},
+  address   = {Virtual},
+  year      = {2021}
+}
+
+@inproceedings{han2015,
+  author    = {Han, Song and Pool, Jeff and Tran, John and Dally, William J.},
+  title     = {Learning both Weights and Connections for Efficient Neural Networks},
+  booktitle = {{Advances in Neural Information Processing Systems 28 (NeurIPS 2015)}},
+  address   = {Montreal, QC, Canada},
+  year      = {2015},
+  pages     = {1135--1143}
+}
+
+@inproceedings{schroff2015,
+  author    = {Schroff, Florian and Kalenichenko, Dmitry and Philbin, James},
+  title     = {{FaceNet}: A Unified Embedding for Face Recognition and Clustering},
+  booktitle = {{IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}},
+  address   = {Boston, MA, USA},
+  year      = {2015},
+  pages     = {815--823},
+  doi       = {10.1109/CVPR.2015.7298682}
+}
+
+@inproceedings{deng2019,
+  author    = {Deng, Jiankang and Guo, Jia and Xue, Niannan and Zafeiriou, Stefanos},
+  title     = {{ArcFace}: Additive Angular Margin Loss for Deep Face Recognition},
+  booktitle = {{IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}},
+  address   = {Long Beach, CA, USA},
+  year      = {2019},
+  pages     = {4685--4694},
+  doi       = {10.1109/CVPR.2019.00482}
+}
+
+@inproceedings{kingma2015,
+  author    = {Kingma, Diederik P. and Ba, Jimmy},
+  title     = {Adam: A Method for Stochastic Optimization},
+  booktitle = {{International Conference on Learning Representations (ICLR)}},
+  address   = {San Diego, CA, USA},
+  year      = {2015}
 }

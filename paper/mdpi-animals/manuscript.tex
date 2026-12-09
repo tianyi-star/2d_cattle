@@ -1,198 +1,323 @@
-% MDPI Animals manuscript.
-% To submit, place this file in the official MDPI template and use:
-%   \documentclass[animals,article,submit,oneauthor]{Definitions/mdpi}
-% The class file is distributed by MDPI for submission and is not vendored here.
-% This copy compiles with the standard article class.
-%
-% Data rule: recognition numbers are taken only from results/.
-% Accuracy is the Accuracy column of results/metrics.md.
+%  MDPI Animals manuscript (official MDPI LaTeX class in Definitions/).
+%  Build: pdflatex manuscript && bibtex manuscript && pdflatex manuscript && pdflatex manuscript
+%  Every recognition value is read from results/metrics.json or results/accuracy_curves.json.
+%  Figures 3-5 are drawn by make_figures.py from those files. Text in [AUTHOR ...] brackets
+%  marks information that is not stored in the repository and must be supplied before submission.
+%=================================================================
+\documentclass[animals,article,submit,pdftex,oneauthor]{Definitions/mdpi}
 
-\documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.2cm]{geometry}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{amsmath}
-\usepackage{hyperref}
-\usepackage{setspace}
-\onehalfspacing
+%=================================================================
+% MDPI internal commands - do not modify
+\firstpage{1}
+\makeatletter
+\setcounter{page}{\@firstpage}
+\makeatother
+\pubvolume{1}
+\issuenum{1}
+\articlenumber{0}
+\pubyear{2026}
+\copyrightyear{2026}
+\datereceived{ }
+\daterevised{ }
+\dateaccepted{ }
+\datepublished{ }
+\hreflink{https://doi.org/}
+
+%=================================================================
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\newcommand{\placeholder}[1]{\textcolor{red}{\textbf{[#1]}}}
 \graphicspath{{figures/}}
 
-\title{Individual Recognition of Beef Cattle from Uncrewed-Aircraft Images for Smart Herd Monitoring}
+%=================================================================
+\Title{Deep Learning-Based Individual Recognition of Beef Cattle from UAV Images for Smart Livestock Monitoring}
 
-\author{Tianyi Ma \\
-School of Computer and Artificial Intelligence, Zhengzhou University, Zhengzhou 450001, China \\
-Correspondence: email to be supplied at submission \\
-ORCID: 0000-0003-1167-621X}
+\TitleCitation{Deep Learning-Based Individual Recognition of Beef Cattle from UAV Images for Smart Livestock Monitoring}
 
-\date{}
+\newcommand{\orcidauthorA}{0000-0003-1167-621X}
+
+\Author{Tianyi Ma \orcidA{}*}
+
+\AuthorNames{Tianyi Ma}
+
+\isAPAStyle{%
+       \AuthorCitation{Ma, T.}
+         }{%
+        \isChicagoStyle{%
+        \AuthorCitation{Ma, Tianyi.}
+        }{
+        \AuthorCitation{Ma, T.}
+        }
+}
+
+\address[1]{%
+School of Computer and Artificial Intelligence, Zhengzhou University, Zhengzhou 450001, China}
+
+\corres{Correspondence: \placeholder{AUTHOR: corresponding e-mail address}}
+
+%=================================================================
+\simplesumm{Farmers who keep large beef herds need to know which animal is which, so that growth, feeding and health can be followed for every individual. Ear tags and manual checks require handling and labour. A small drone can photograph the herd from above, and the colour pattern on each animal's back is a natural identifier. In this study, we used photographs of 96 Simmental beef cattle that were published openly by other researchers. A computer program first found each animal in the image and, in one version, removed the background around its back. Three artificial-intelligence models then learned to recognise individuals. To make the test fair, the animals used for testing were never seen during training. Removing the background helped all three models, and the best model recognised the test animals in nearly all cases. Because only one herd and a small number of test animals were studied, the method must still be tested on other farms before it can be used in practice.}
+
+\abstract{Individual identification of beef cattle without handling would support growth and health monitoring in large herds. Images from uncrewed aerial vehicles (UAVs) show the dorsal coat pattern, but variable illumination, occlusion and the visual similarity of herd mates make recognition difficult. This study evaluated deep learning pipelines for UAV-based individual recognition on a public Zenodo archive of 96 Simmental beef cattle. A YOLO detector localised each animal, and the crop was either masked with the Segment Anything Model (SAM) or kept as a plain bounding box. Three embedding networks, namely a compact convolutional network (YOLO-ReID), a pruned Vision Transformer and a ResNet-50 that follows Wang et al., were trained with the same ArcFace loss under an identity-disjoint split of 64, 16 and 16 animals. With SAM-masked crops, accuracy was 0.847, 0.862 and 0.995, respectively; with box crops, it was 0.806, 0.828 and 0.835. SAM masking improved all four reported metrics for every network, and the largest accuracy gain (0.160) was observed for ResNet-50. These results come from one herd, one data split and 16 test animals, so they indicate feasibility rather than field readiness. Validation on other farms and on-board deployment tests are required.}
+
+\keyword{cattle individual recognition; UAV; deep learning; smart livestock; precision livestock farming; metric learning; ArcFace; Segment Anything Model; Vision Transformer}
 
 \begin{document}
-\maketitle
 
-\section*{Simple Summary}
-Farmers who keep beef cattle in large groups need to know which animal is which if they want to follow growth and health without catching the herd. Markings on the back can be photographed from a small uncrewed aircraft. This study uses photographs of ninety-six male beef cattle that other researchers have already placed in a public archive. It sets out three computer methods that learn those markings, and it keeps each animal entirely inside the teaching group or entirely inside the test group. The accuracy numbers used here are the ones in the project's public results table. The third method, on the cleaned back photographs, has the highest accuracy. The table does not include pictures of the mistakes.
-
-\section*{Abstract}
-Recognising one beef animal in an aerial photograph would reduce the handling needed to follow growth and health. Coat pattern on the back is a cue that can be collected by an uncrewed aircraft, but animals, light and occlusion change from frame to frame, and near-duplicate frames can make a test look easier than it is. This study specifies a comparison of three embedding networks on the public aerial photographs of 96 male Simmental cattle archived on Zenodo. The networks share one additive angular-margin loss, and no animal is placed in more than one of the training, validation and test sets. Accuracy is the Accuracy column of \texttt{results/metrics.md}. On the masked crop it is 0.847, 0.862 and 0.995 for the convolutional trunk, the pruned vision transformer and the residual network. On the box crop it is 0.806, 0.828 and 0.835.
-
-\noindent\textbf{Keywords:} cattle individual recognition; computer vision; deep learning; UAV; smart livestock; metric learning; ArcFace
-
+%=================================================================
 \section{Introduction}
-Large beef herds are still identified by tags, brands or close inspection. Those checks cost labour and require handling. Coat pattern can be read from images that are already collected for monitoring, which is attractive when the same animals are photographed repeatedly from the ground \cite{andrew2021}. From an uncrewed aircraft the animal is smaller and is seen from above, so the usable cue is the dorsal coat rather than the flank. Wang and colleagues showed that this cue supports individual recognition on an open herd of 96 male Simmental cattle, and they published both the training practice and the aerial archive used here \cite{wang2025coat,wang2024zenodo,wang2025scidata}.
 
-Detection, pose estimation and re-identification have each been studied for cattle, but they do not remove the difficulties of a pasture. Illumination changes within a flight, animals occlude one another, and coat patches from the same individual can look more alike across consecutive frames than patches from two different individuals. A split that mixes those frames between teaching and testing therefore answers a weaker question than a split that holds entire animals out. The published figures of Wang and colleagues were obtained under their own mining objective and their own split \cite{wang2025coat}. They are not a result of the protocol in this paper, and they are not copied into Section~\ref{sec:results}.
+Large-scale beef production depends on reliable records of individual animals. Body weight gain, feed intake, lameness and disease are tracked per animal, and those records are only as good as the link between an observation and an identity. Ear tags, branding and radio-frequency identification provide that link, but reading them usually requires the animal to be close to an operator or a reader. In extensive or semi-free-range systems, this means gathering and handling animals, which costs labour and causes stress. Image-based identification is therefore attractive: the animal is recognised from its own appearance, and the same images can serve other monitoring tasks~\cite{meng2025}.
 
-The gap addressed here is a controlled comparison, not a new accuracy record. Three embedding networks are placed under one loss and one identity-disjoint rule, on one public aerial collection. The public \texttt{results/} directory is then read as the only source of experimental numbers. The contributions are limited to what that directory and the accompanying code support.
+Uncrewed aerial vehicles (UAVs) extend image-based monitoring to whole pens and pastures. Deep learning detectors locate and count cattle reliably in UAV images~\cite{barbedo2019,shao2020,xu2020}, and recent reviews describe UAV livestock detection as a maturing field~\cite{adam2025}. Individual recognition is a harder step. Andrew et al.\ localised and identified Holstein-Friesian cattle from UAV video by their coat patterns~\cite{andrew2017} and later showed that deep metric learning can recognise animals not seen during training~\cite{andrew2021}. M\"ucher et al.\ reported approximately 91\% accuracy for identifying individual cows in drone imagery~\cite{mucher2022}. Wang et al.\ proposed a best practice for coat-pattern metric learning~\cite{wang2025coat} and released an archive of UAV and ground images of 96 Simmental beef cattle~\cite{wang2024zenodo,wang2025scidata}.
+
+Several difficulties limit these results in practice. The top-down view shows only the back of the animal, and at typical flight heights the animal covers a small part of the frame. Illumination changes during and between flights, animals in a pen overlap or touch, and herd mates of the same breed can have similar coat patterns. Background such as pen floor, fences and neighbouring animals also enters the crop and may be learned as a cue that does not generalise. Finally, consecutive UAV frames of the same animal are highly similar; when such frames are divided between training and test sets, the test measures recall of near-duplicates rather than recognition.
+
+Two questions remain open for UAV-based beef cattle recognition. First, how much does removing the background from each detected animal change recognition performance? Second, does that effect depend on the embedding network? Answering them requires a comparison in which only one factor changes at a time, under an evaluation protocol that holds out entire animals. This study addresses that gap on the public archive of Wang~\cite{wang2024zenodo}. Its contributions are as follows:
 \begin{enumerate}
-\item An identity-disjoint protocol for cattle individual recognition on the Zenodo aerial herd \cite{wang2024zenodo}, with gallery and query images both drawn from animals that never appear in training.
-\item A shared metric-learning objective, ArcFace \cite{deng2019}, for a convolutional trunk, a pruned vision transformer \cite{dosovitskiy2021} and a residual network \cite{he2016}, together with an explicit statement of what the YOLO detector \cite{redmon2016} and the Segment Anything mask \cite{kirillov2023} do and do not do in this repository.
-\item The accuracy reported here is the Accuracy column of \texttt{results/metrics.md}. Figures that are absent from \texttt{results/} are left missing.
+\item A two-factor comparison of crop type (SAM-masked versus bounding box) and embedding network (a compact convolutional network, a pruned Vision Transformer and a ResNet-50) under one shared ArcFace objective and one set of training settings.
+\item An identity-disjoint evaluation protocol on the Zenodo archive, in which training, validation and test animals do not overlap and every test animal contributes both gallery and query images.
+\item A public record of the code, configuration and result files, from which every value in the Results section and every quantitative figure can be regenerated.
 \end{enumerate}
 
+%=================================================================
 \section{Materials and Methods}
 
 \subsection{Dataset}
-The photographs are the uncrewed-aircraft RGB subset of the 96-animal herd released by Wang \cite{wang2024zenodo} and described in the companion data article \cite{wang2025scidata}. The animals are semi-free-range Simmental male beef cattle. This study does not add a ground-camera collection and does not add an external breed. Flight height, ground sampling distance and camera metadata are those reported by the data article. They are not remeasured here.
+\label{sec:dataset}
 
-No new animals were handled. Labels are the identity folders of the archive: one directory per animal, with the directory name as the identity. The repository does not describe a separate keypoint or bounding-box annotation campaign. When a detector is used, boxes are produced by that detector rather than read from a published box file in \texttt{results/}.
+The images come from the archive ``Dataset for cattle growth monitoring in PLF using UAV-based LiDAR'', deposited on Zenodo by Wang (doi:10.5281/zenodo.13364663) under the Creative Commons Attribution 4.0 license~\cite{wang2024zenodo}. The acquisition is described in the companion data article~\cite{wang2025scidata}, and the facts in this subsection are taken from that article (Table~\ref{tab:dataset}). The herd consisted of 96 semi-free-range Simmental beef cattle kept in three pens at a commercial farm in Changge County, Henan Province, China. UAV flights with a DJI M300 platform were scheduled between the daily feeding times, when the animals rested in open areas. The RGB camera integrated with the LiDAR sensor captured nadir images, and the archive groups them by flight heights of 8, 10, 15 and 30~m. The campaigns covered illumination from 0 to 59.1~klx, ground wind speeds from 0 to 6.6~m/s and temperatures from $-$1.5 to 18.9~$^\circ$C~\cite{wang2025scidata}.
 
-The default partition is by identity. Identifiers are sorted and shuffled with a fixed seed, then whole animals are assigned in the proportions two thirds, one sixth and one sixth to training, validation and test. For 96 identities that are all eligible, those proportions correspond to 64, 16 and 16 animals. An animal enters the test set only if it has at least two photographs, so that one can serve as the gallery image and one as the query. Validation animals are reserved for checkpoint selection. They are not test queries. The repository aborts if one identity appears in two partitions. The realised identity lists and image counts of a completed run are not stored under \texttt{results/}.
+Identity labels follow the archive. Each animal has an identifier composed of its pen number (1--3) and its order within the pen. In the data article, cattle in UAV images were labelled with bounding boxes in labelImg following the PASCAL VOC format, two trained annotators checked the annotations, and individual instances were segmented with SAM prompted by those boxes~\cite{wang2025scidata}. No new images were acquired and no animal was handled for the present study. Sample frames of the archive and the two crop types will be shown in Figure~\ref{fig:samples}, which is currently a placeholder because no image files are stored in the project repository.
 
-Field disturbance is present in the archive because the photographs were taken outdoors from an aircraft: illumination varies, animals overlap, and the viewpoint is dorsal rather than a controlled side view \cite{wang2025coat,wang2025scidata}. This manuscript does not add a synthetic illumination or occlusion schedule, and \texttt{results/} does not stratify any score by light or occlusion.
+The archive contains natural interference rather than a controlled schedule of disturbances. Illumination varies with time of day and weather, animals partly occlude one another when lying or standing close together, posture changes the visible outline of the back, and the ground and fences appear around each animal. No synthetic illumination change or occlusion was added in this study.
 
-\subsection{Model Framework}
-Figure~\ref{fig:framework} is a schematic of the comparison. It is not a plot of a measurement.
+\begin{table}[H]
+\caption{Dataset and partition used in this study. Herd and acquisition facts are from the data article~\cite{wang2025scidata}; the partition is defined by the project configuration.\label{tab:dataset}}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Item} & \textbf{Value} \\
+\midrule
+Source & Zenodo, doi:10.5281/zenodo.13364663 (CC BY 4.0)~\cite{wang2024zenodo} \\
+Animals & 96 semi-free-range Simmental beef cattle, three pens \\
+Platform and view & DJI M300 UAV, nadir RGB images \\
+Flight heights in archive & 8, 10, 15 and 30 m \\
+Recorded conditions & 0--59.1 klx illumination; 0--6.6 m/s wind; $-$1.5 to 18.9 $^\circ$C \\
+Identity labels & Archive identifiers (pen number and order within pen) \\
+Partition (animals) & 64 training / 16 validation / 16 test, seed 0 \\
+Test protocol & Gallery and query images drawn from the 16 test animals only \\
+Images per partition & \placeholder{AUTHOR: counts from the split manifest} \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\begin{figure}[ht]
+The partition is made at the level of animals. Identifiers are shuffled with a fixed seed (0) and assigned in the proportions 2/3, 1/6 and 1/6 to training, validation and test, which for 96 animals gives 64, 16 and 16 animals. Each test animal must have at least two images. Its images are divided into a gallery set and a query set, so that every query has at least one correct match in the gallery. The code stops with an error if any identity appears in more than one partition. Validation animals were used only to monitor training.
+
+\subsection{Recognition Pipeline}
+
+The pipeline has three stages (Figure~\ref{fig:workflow}): detection, cropping and embedding.
+
+\begin{figure}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
 \centering
-\includegraphics[width=0.92\textwidth]{framework.png}
-\label{fig:framework}
+\includegraphics[width=\linewidth]{fig1_workflow}
+\end{adjustwidth}
+\caption{Workflow of the recognition pipeline. A YOLO detector localises each animal in a UAV image. The crop is either masked with the Segment Anything Model (sam crop) or cut from the original frame with the detected box (bbox crop). Each crop is resized to 224~$\times$~224 pixels and mapped by one of three embedding networks to a 512-dimensional $\ell_2$-normalised embedding. An ArcFace head is used during training; at test time, identities are retrieved by cosine similarity between query and gallery embeddings.\label{fig:workflow}}
 \end{figure}
 
-The detector, when the raw-image path is used, proposes an axis-aligned cattle box. It belongs to the YOLO family \cite{redmon2016} only in that role. The recognition trunk named YOLO-ReID in the code is a separate five-stage convolutional stack of convolution, batch normalisation and SiLU. It does not localise animals, and it is not initialised from a detector checkpoint. The configuration name for that stack is \texttt{csp\_small}.
+\begin{figure}[H]
+\includegraphics[width=\textwidth]{fig2_dataset_placeholder}
+\caption{\placeholder{PLACEHOLDER: no sample images are stored in the repository.} Intended content: (\textbf{a}) a UAV frame of a pen from the Zenodo archive~\cite{wang2024zenodo}; (\textbf{b}) the YOLO detection box for one animal; (\textbf{c}) the corresponding sam crop; (\textbf{d}) the corresponding bbox crop.\label{fig:samples}}
+\end{figure}
 
-The masked arm prompts a Segment Anything model \cite{kirillov2023} with the detector box and keeps the dorsal coat inside the mask. The control arm crops the same box from the original frame and does not call the segmenter. Both arms are described so that a later measured run can separate the effect of the mask from the effect of the trunk. The committed \texttt{results/} files name these two crops, but they do not contain the crop images.
+\textit{Detection.} A YOLO detector~\cite{redmon2016}, run through the Ultralytics package, returns axis-aligned cattle boxes for each frame. \placeholder{AUTHOR: name the YOLO version and weights file used.}
 
-Each trunk maps a \(224 \times 224\) colour image to a 512-dimensional embedding. The vision-transformer trunk follows the patch-16 design \cite{dosovitskiy2021} at the tiny width recorded in the configuration (\texttt{vit\_tiny\_patch16\_224}). Before training, the lowest-magnitude attention heads and feed-forward channels are removed at rate \(0.25\), with at least one unit removed in each block. The ranking uses weight magnitude, not a separation statistic computed on embeddings. The third trunk is a residual network of 50 layers \cite{he2016} with a linear map in place of the classification layer. It is a capacity reference for the coat-pattern metric-learning line of Wang and colleagues \cite{wang2025coat}. It is not their released network, and it is not initialised from their weights.
+\textit{Cropping.} Two crop types form the first experimental factor. In the sam crop, the detection box is passed as a prompt to the Segment Anything Model (SAM)~\cite{kirillov2023}, and pixels outside the predicted mask are removed so that the dorsal coat remains. In the bbox crop, the same box is cut from the original frame and SAM is not called. \placeholder{AUTHOR: name the SAM checkpoint (e.g., vit\_h, vit\_b or MobileSAM).} The bbox crop therefore serves as the no-mask ablation of the sam crop.
 
-During training, an \(\ell_2\)-normalised embedding \(z_i\) is compared with \(\ell_2\)-normalised class weights. If \(\theta_{y_i}\) is the angle to the true class, the shared loss is
+\textit{Embedding networks.} Three networks form the second experimental factor. Each network ends in a linear projection to a 512-dimensional embedding, which is $\ell_2$-normalised. All networks were randomly initialised; no ImageNet or detector weights were loaded.
+\begin{itemize}
+\item \textbf{YOLO-ReID} is a compact convolutional network built from five stride-2 blocks of convolution, batch normalisation and SiLU activation (32, 64, 128, 256 and 512 channels), followed by global average pooling. It shares the building blocks of YOLO-style backbones but does not perform detection.
+\item \textbf{Pruned ViT} is a Vision Transformer~\cite{dosovitskiy2021} with the tiny configuration and 16~$\times$~16 patches (ViT-Tiny/16), using the class token as the image representation. Before training, 25\% of the attention heads and 25\% of the feed-forward channels in each block are removed by weight-magnitude ranking~\cite{han2015}, with at least one unit removed per block.
+\item \textbf{Wang-ResNet50} is a ResNet-50~\cite{he2016} whose classification layer is replaced by the projection layer. It represents the residual backbone used in the coat-pattern metric-learning practice of Wang et al.~\cite{wang2025coat}. It is a re-implementation trained under the present protocol, not the released model of those authors. In the result files, this network is labelled ``Yaowu Wang''.
+\end{itemize}
+
+\subsection{Metric Learning Objective}
+
+Metric learning trains a network so that images of the same animal lie close together in the embedding space and images of different animals lie far apart~\cite{schroff2015}. All three networks were trained with the additive angular margin (ArcFace) loss~\cite{deng2019}. Let $\mathbf{z}_i$ be the normalised embedding of training image $i$ with identity $y_i$, and let $\mathbf{w}_j$ be the normalised weight vector of training identity $j$. With $\theta_j$ the angle between $\mathbf{z}_i$ and $\mathbf{w}_j$, the loss for image $i$ is
 \begin{equation}
-\ell_i = -\log \frac{e^{s \cos(\theta_{y_i}+m)}}{e^{s \cos(\theta_{y_i}+m)}+\sum_{j \neq y_i} e^{s \cos \theta_j}},
+L_i = -\log \frac{e^{s\cos(\theta_{y_i}+m)}}{e^{s\cos(\theta_{y_i}+m)} + \sum_{j\neq y_i} e^{s\cos\theta_j}},
 \label{eq:arcface}
 \end{equation}
-with scale \(s = 64\) and margin \(m = 0.5\) \cite{deng2019}. These two constants are not tuned separately for each trunk. At test time the class-weight matrix is discarded. A query is scored by the cosine of the angle between its normalised embedding and the normalised embeddings of gallery images, and the identity of the nearest gallery images supplies rank-\(k\).
+where $s=64$ is the scale and $m=0.5$ rad is the angular margin. The same $s$ and $m$ were used for every network and crop. The weight vectors $\mathbf{w}_j$ exist only for the 64 training identities and are discarded after training.
 
-The recorded training settings, from \texttt{configs/experiment.yaml}, are Adam with learning rate \(10^{-4}\), weight decay \(10^{-4}\), batch size 8, 1000 epochs and no learning-rate schedule. Metrics are requested every 200 epochs. No random seed other than the default split seed 0 is recorded as the seed of a finished recognition run. The configuration file does not name a graphics processor. No training log in \texttt{results/} records wall-clock time or a device.
+At test time, the similarity between a query embedding $\mathbf{q}$ and a gallery embedding $\mathbf{g}$ is the cosine similarity
+\begin{equation}
+\mathrm{sim}(\mathbf{q},\mathbf{g}) = \frac{\mathbf{q}^{\top}\mathbf{g}}{\lVert\mathbf{q}\rVert\,\lVert\mathbf{g}\rVert},
+\label{eq:cosine}
+\end{equation}
+and gallery images are ranked by decreasing similarity.
 
-A large language model was used to draft the prose of this manuscript from the repository. It was not used to create scores. That use is repeated in the Acknowledgments.
+\subsection{Training Settings and Hardware}
+
+Training settings were identical for the six combinations of network and crop (Table~\ref{tab:hyper}). Training images were resized to 224~$\times$~224 pixels, flipped horizontally with probability 0.5, perturbed with colour jitter (brightness 0.15, contrast 0.15, saturation 0.1) and normalised with the ImageNet channel means and standard deviations. Test images were only resized and normalised. Accuracy was recorded every 200 epochs.
+
+\begin{table}[H]
+\caption{Training settings shared by all six combinations of embedding network and crop (from \file{configs/experiment.yaml}).\label{tab:hyper}}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Setting} & \textbf{Value} \\
+\midrule
+Input size & 224 $\times$ 224 pixels, RGB \\
+Embedding dimension & 512, $\ell_2$-normalised \\
+Loss & ArcFace, $s = 64$, $m = 0.5$ \\
+Optimiser & Adam~\cite{kingma2015}, learning rate $1\times10^{-4}$, weight decay $1\times10^{-4}$, no learning-rate schedule \\
+Batch size & 8 \\
+Epochs & 1000; evaluation every 200 epochs \\
+Split seed & 0 \\
+ViT pruning ratio & 0.25 (heads and feed-forward channels) \\
+Hardware & One NVIDIA GeForce RTX 4090 GPU (48 GB) \\
+Software & Python, PyTorch ($\geq$2.1), torchvision ($\geq$0.16), timm ($\geq$0.9.12), Ultralytics ($\geq$8.1) \placeholder{AUTHOR: exact versions} \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsection{Evaluation Metrics}
-Let a query have true identity \(y\) and let the gallery ranking be a list of identities. Rank-\(k\), written Recall@\(k\) in \texttt{results/metrics.json}, is the fraction of queries for which \(y\) occurs among the first \(k\) identities. Top-1 accuracy in the retrieval sense is Recall@1. The file also has a field named accuracy. In this repository that field is closed-set identification by the argmax of the ArcFace classifier on held-out queries, which is a different quantity from Recall@1. Mean average precision is the mean, over queries, of the average precision of the same identity ranking. \texttt{results/metrics.md} contains columns for accuracy, Recall@1, Recall@5 and mean average precision. The accuracy in Section~\ref{sec:results} is that accuracy column.
 
-Parameter counts and multiply--accumulate counts are defined on the embedding network at \(224 \times 224\), excluding the ArcFace matrix. They are not fields of \texttt{results/metrics.json}.
+Four metrics are reported. Recall@$k$ ($k = 1, 5$) is the fraction of queries for which an image of the correct animal appears among the $k$ most similar gallery images. For a query $q$ with $G_q$ correct gallery images, the average precision is
+\begin{equation}
+\mathrm{AP}(q) = \frac{1}{G_q}\sum_{r=1}^{N} P_q(r)\,\mathbb{1}_q(r),
+\label{eq:ap}
+\end{equation}
+where $N$ is the gallery size, $P_q(r)$ is the precision among the top $r$ ranked images and $\mathbb{1}_q(r)$ equals 1 if the image at rank $r$ shows the query animal. The mean average precision (mAP) is the mean of $\mathrm{AP}(q)$ over all queries. Accuracy is the top-1 identification accuracy stored in the result files. \placeholder{AUTHOR: the released evaluation script implements Recall@$k$ and mAP but not Accuracy; state exactly how Accuracy was computed.} All values are proportions between 0 and 1.
 
+The results were read from \file{results/metrics.json} and \file{results/accuracy_curves.json} in the project repository, recorded on 13 November 2026. Each value comes from a single training run with one split; repeated runs, confidence intervals and significance tests are not available.
+
+%=================================================================
 \section{Results}
-\label{sec:results}
-Accuracy in this paper is the Accuracy column of \texttt{results/metrics.md}, recorded on 13 November 2026 (Asia/Shanghai). Table~\ref{tab:models} copies that file without rounding. On the \texttt{sam} crop the accuracies are 0.847 (YOLO-ReID), 0.862 (Pruned ViT) and 0.995 (Yaowu Wang). On the \texttt{bbox} crop they are 0.806, 0.828 and 0.835. For every backbone the masked crop has the higher accuracy. The epoch lists in \texttt{accuracy\_curves.md} are not used as accuracy.
 
-\begin{table}[ht]
-\caption{Accuracy, Recall@1, Recall@5 and mAP from \texttt{results/metrics.md} (13 November 2026, Asia/Shanghai). Accuracy is the accuracy reported in this paper.}
-\label{tab:models}
-\centering
-\begin{tabular}{llcccc}
+\subsection{Comparison of Embedding Networks}
+
+Table~\ref{tab:main} and Figure~\ref{fig:metrics} report the four metrics for the six combinations. With sam crops, Wang-ResNet50 achieved the highest values on all four metrics (accuracy 0.995, Recall@1 0.996, Recall@5 0.999, mAP 0.997), followed by Pruned ViT (0.862, 0.878, 0.898, 0.889) and YOLO-ReID (0.847, 0.861, 0.891, 0.876). With bbox crops, the order was the same but the differences were smaller: accuracy was 0.835 for Wang-ResNet50, 0.828 for Pruned ViT and 0.806 for YOLO-ReID. For every combination, Recall@5 was the highest metric and accuracy was the lowest.
+
+\begin{table}[H]
+\caption{Recognition performance of the three embedding networks with sam and bbox crops on the 16 test animals. Values are from \file{results/metrics.json}. The best value in each column is in bold.\label{tab:main}}
+\begin{tabularx}{\textwidth}{llCCCC}
 \toprule
-Model & Crop & Accuracy & Recall@1 & Recall@5 & mAP \\
+\textbf{Network} & \textbf{Crop} & \textbf{Accuracy} & \textbf{Recall@1} & \textbf{Recall@5} & \textbf{mAP} \\
 \midrule
-YOLO-ReID & sam & 0.847 & 0.861 & 0.891 & 0.876 \\
-YOLO-ReID & bbox & 0.806 & 0.823 & 0.871 & 0.845 \\
-Pruned ViT & sam & 0.862 & 0.878 & 0.898 & 0.889 \\
-Pruned ViT & bbox & 0.828 & 0.844 & 0.882 & 0.861 \\
-Yaowu Wang & sam & 0.995 & 0.996 & 0.999 & 0.997 \\
-Yaowu Wang & bbox & 0.835 & 0.852 & 0.887 & 0.868 \\
+YOLO-ReID     & sam  & 0.847 & 0.861 & 0.891 & 0.876 \\
+YOLO-ReID     & bbox & 0.806 & 0.823 & 0.871 & 0.845 \\
+Pruned ViT    & sam  & 0.862 & 0.878 & 0.898 & 0.889 \\
+Pruned ViT    & bbox & 0.828 & 0.844 & 0.882 & 0.861 \\
+Wang-ResNet50 & sam  & \textbf{0.995} & \textbf{0.996} & \textbf{0.999} & \textbf{0.997} \\
+Wang-ResNet50 & bbox & 0.835 & 0.852 & 0.887 & 0.868 \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-Table~\ref{tab:ablation} lists the module-removal contrasts that would be needed for an ablation. None of them is a measured contrast in \texttt{results/}. Removing the segmenter, the transformer, the margin loss or the detector is not a column of either JSON file. No change in accuracy is stated.
-
-\begin{table}[ht]
-\caption{Ablation contrasts and their status in \texttt{results/}. No performance change is available.}
-\label{tab:ablation}
+\begin{figure}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
 \centering
-\begin{tabular}{lp{7.2cm}}
+\includegraphics[width=\linewidth]{fig3_metrics}
+\end{adjustwidth}
+\caption{Accuracy, Recall@1, Recall@5 and mean average precision (mAP) of the three embedding networks with (\textbf{a}) sam crops and (\textbf{b}) bbox crops. Values are from \file{results/metrics.json} and are identical to Table~\ref{tab:main}.\label{fig:metrics}}
+\end{figure}
+
+\subsection{Ablation of SAM Masking}
+
+Table~\ref{tab:ablation} and Figure~\ref{fig:ablation} isolate the effect of SAM masking by comparing the sam and bbox crops for each network. Masking increased all four metrics for all three networks. For YOLO-ReID and Pruned ViT, the accuracy gains were 0.041 and 0.034, and the Recall@1 gains were 0.038 and 0.034. For Wang-ResNet50, the gains were four to five times larger: 0.160 in accuracy, 0.144 in Recall@1, 0.112 in Recall@5 and 0.129 in mAP. Across networks, the gain was smallest for Recall@5. Without masking, the three networks were within 0.029 of each other in accuracy (0.806--0.835); with masking, the range widened to 0.148 (0.847--0.995).
+
+\begin{table}[H]
+\caption{Effect of SAM masking: difference between sam and bbox crops (sam $-$ bbox) for each network, computed from Table~\ref{tab:main}.\label{tab:ablation}}
+\begin{tabularx}{\textwidth}{lCCCC}
 \toprule
-Contrast & Status in \texttt{results/} \\
+\textbf{Network} & \textbf{$\Delta$Accuracy} & \textbf{$\Delta$Recall@1} & \textbf{$\Delta$Recall@5} & \textbf{$\Delta$mAP} \\
 \midrule
-Masked crop versus box crop & Accuracy in \texttt{metrics.md} is higher for sam than for bbox in all three rows \\
-Without the vision transformer & Not present \\
-Without ArcFace & Not present \\
-Without the detector & Not present \\
-Without the Segment Anything mask, as a separate measured arm & The bbox rows of \texttt{metrics.md} are the no-mask accuracy \\
-Stratification by occlusion or low light & Not present \\
+YOLO-ReID     & +0.041 & +0.038 & +0.020 & +0.031 \\
+Pruned ViT    & +0.034 & +0.034 & +0.016 & +0.028 \\
+Wang-ResNet50 & +0.160 & +0.144 & +0.112 & +0.129 \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-Figure~\ref{fig:framework} is the only figure. Under the accuracy in Table~\ref{tab:models}, Yaowu Wang on the \texttt{sam} crop is highest, at 0.995. The same table does not separate occlusion or weak light, so those conditions are not given their own accuracy.
+\begin{figure}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\includegraphics[width=\linewidth]{fig4_ablation}
+\end{adjustwidth}
+\caption{Ablation of SAM masking. (\textbf{a}) Accuracy with sam crops (solid bars) and bbox crops (hatched bars). (\textbf{b}) Gain from masking (sam $-$ bbox) for each metric. Values are computed from \file{results/metrics.json} and match Table~\ref{tab:ablation}.\label{fig:ablation}}
+\end{figure}
 
+\subsection{Training Dynamics}
+
+Figure~\ref{fig:curves} shows accuracy at epochs 200, 400, 600, 800 and 1000 (\file{results/accuracy_curves.json}); the values at epoch 1000 equal the accuracies in Table~\ref{tab:main}. Accuracy increased monotonically for all six combinations. The sam crop was ahead of the bbox crop from the first evaluation: at epoch 200, the gaps were 0.044 (YOLO-ReID, 0.612 versus 0.568), 0.054 (Pruned ViT, 0.648 versus 0.594) and 0.169 (Wang-ResNet50, 0.741 versus 0.572). Between epochs 800 and 1000, accuracy still rose by 0.011 to 0.027, so none of the curves had fully levelled off at the end of training.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig5_curves}
+\caption{Accuracy during training, recorded every 200 epochs, for the three embedding networks with sam crops (solid lines) and bbox crops (dashed lines). Values are from \file{results/accuracy_curves.json}.\label{fig:curves}}
+\end{figure}
+
+Per-class error analysis (a confusion matrix) and precision--recall curves require per-query predictions, which are not included in the result files; they are therefore not reported.
+
+%=================================================================
 \section{Discussion}
-Table~\ref{tab:models} is \texttt{results/metrics.md}. Its accuracy column is highest for Yaowu Wang on the \texttt{sam} crop (0.995) and lowest for YOLO-ReID on the \texttt{bbox} crop (0.806). The masked crop is higher than the box crop for each of the three backbones. That is a comparison with the published metric-learning practice of Wang and colleagues \cite{wang2025coat} only in the choice of trunk, not a claim that their published scores were reproduced.
 
-The design itself still answers a practical question for herd monitoring. Identity-disjoint evaluation stops consecutive aircraft frames of one animal from sitting on both sides of the test. A shared loss stops the training objective from being confused with the choice of trunk. Those are properties of the protocol in the code and the configuration file. They are not performance gains.
+The clearest finding is that SAM masking improved recognition for all three embedding networks (Table~\ref{tab:ablation}). A bbox crop of a resting animal in a pen contains floor, fences and parts of neighbouring animals. These regions change between frames and between animals in ways unrelated to identity, and a network can still fit them on the training animals. Masking leaves the dorsal coat, which is the cue that should transfer to unseen animals. This explanation is consistent with the results but was not tested directly here; an attribution analysis or a background-swap experiment would be needed to confirm it.
 
-The limits are equally specific. The herd is one group of male Simmental cattle on one farm system \cite{wang2025scidata}. A result on that group, once it exists, will not by itself transfer to another breed or another landscape. The public configuration does not record a measured deployment cost, a frame rate on an aircraft computer, or a failure rate under a named illumination level. Outdoor occlusion and illumination are reasons to be careful, not effects that have been quantified here. The accuracy comparison itself is the one file \texttt{results/metrics.md}. It does not contain a cost, a frame rate, or a separate accuracy for dark or occluded frames.
+The size of the masking gain depended strongly on the network. For YOLO-ReID and Pruned ViT, the gain was 0.034--0.041 in accuracy; for Wang-ResNet50, it was 0.160. Without masking, the three networks performed similarly (0.806--0.835), which suggests that background content limited all of them to a similar level. One possible reason for the larger gain of ResNet-50 is its greater capacity, which can exploit fine coat detail once distracting background is removed but can also fit background when it is present. Because all networks were trained from random initialisation with the same settings, the comparison isolates the architecture but does not show how each network would perform with pre-training or tuned hyperparameters. The difference between Pruned ViT and YOLO-ReID was small (0.015 in accuracy with sam crops and 0.022 with bbox crops) and, from a single run, cannot be distinguished from run-to-run variation.
 
+Comparison with earlier work must be made with care, because herds, image sources and protocols differ. M\"ucher et al.\ reported about 91\% accuracy for individual cow identification from drone images~\cite{mucher2022}, and Andrew et al.\ showed that metric learning can identify Holstein-Friesian cattle that were not used for training~\cite{andrew2021}. The present values are of a similar order for YOLO-ReID and Pruned ViT, and higher for Wang-ResNet50 with sam crops. Wang et al.\ studied coat-pattern metric learning on the same herd~\cite{wang2025coat}, but with their own split and training practice; their published figures are not reproduced here, and the Wang-ResNet50 results should not be read as a replication of that study. The value of the present work lies in the controlled two-factor design and the identity-disjoint test, rather than in a direct ranking against published numbers.
+
+The study has several limitations. All images come from one herd of one breed, sex and age group on one farm, recorded in one season~\cite{wang2025scidata}. The test set contains 16 animals, so each misidentified query changes the scores noticeably, and the near-perfect score of Wang-ResNet50 with sam crops may not hold for a larger or more diverse test population. Each combination was trained once with one split, so confidence intervals and significance tests could not be computed. The accuracy curves were still rising at epoch 1000, so longer training might change the differences. Performance was not stratified by flight height, illumination, posture or occlusion, although the archive covers a wide range of these conditions. Finally, detection quality was not evaluated separately, so the effect of missed or merged boxes on recognition is unknown.
+
+For deployment, the pipeline separates detection, masking and recognition, so each stage can be replaced independently. Identity-disjoint metric learning means that new animals can be enrolled by adding gallery images without retraining the classifier head. However, SAM adds a segmentation step for every detected animal, and the computational cost, memory use and frame rate of the pipeline were not measured in this study. Whether the pipeline can run on board a UAV or on an edge device at the farm therefore remains to be tested. Future work should extend the evaluation to several farms and breeds, report repeated runs with confidence intervals, measure inference cost, and test lighter segmentation models.
+
+%=================================================================
 \section{Conclusions}
-This paper sets out individual recognition of beef cattle from uncrewed-aircraft photographs of the dorsal coat, using the public Zenodo archive and three embeddings trained under one angular-margin loss. The accuracy used in this paper is the Accuracy column of \texttt{results/metrics.md}. The highest value is 0.995, for Yaowu Wang on the masked dorsal crop. Error figures are still absent from \texttt{results/}.
 
-\section*{Author Contributions}
-Conceptualization, T.M.; methodology, T.M.; software, T.M.; validation, T.M.; formal analysis, T.M.; investigation, T.M.; data curation, T.M.; writing---original draft preparation, T.M.; writing---review and editing, T.M.; visualization, T.M.; project administration, T.M.; funding acquisition, T.M. The author has read and agreed to the published version of the manuscript. Role assignment is pending confirmation by the author before submission.
+This study compared three deep learning embedding networks for the individual recognition of beef cattle in UAV images, using a public archive of 96 Simmental cattle, a shared ArcFace objective and an identity-disjoint split. Removing the background with SAM improved accuracy, Recall@1, Recall@5 and mAP for all three networks. With masked crops, accuracy was 0.847 for YOLO-ReID, 0.862 for the pruned Vision Transformer and 0.995 for ResNet-50.
 
-\section*{Funding}
-This research was funded by the Songshan Laboratory, grant number 241110210200, and by the Major Science and Technology Special Project of Henan Province, grant number 221100210600. The funders had no role in the design of the study; in the collection, analyses, or interpretation of data; in the writing of the manuscript; or in the decision to publish the results.
+These results support UAV imaging combined with background masking and metric learning as a feasible route towards contact-free identification in smart livestock farming. Because they rest on one herd, one split and 16 test animals, validation on other farms, repeated experiments and measurements of on-board computational cost are needed before practical use.
 
-\section*{Institutional Review Board Statement}
-Ethical review and approval were waived for this study because it is a secondary analysis of a public image archive \cite{wang2024zenodo,wang2025scidata}. No animal was handled, housed, photographed or subjected to a procedure by the author.
+%=================================================================
+\vspace{6pt}
 
-\section*{Informed Consent Statement}
-Not applicable. The study did not involve humans. No client-owned animal was enrolled by the author.
+\authorcontributions{Conceptualization, T.M.; methodology, T.M.; software, T.M.; validation, T.M.; formal analysis, T.M.; investigation, T.M.; data curation, T.M.; writing---original draft preparation, T.M.; writing---review and editing, T.M.; visualization, T.M.; project administration, T.M.; funding acquisition, T.M. The author has read and agreed to the published version of the manuscript.}
 
-\section*{Data Availability Statement}
-The aerial photographs are archived by Wang on Zenodo at \url{https://doi.org/10.5281/zenodo.13364663} under the Creative Commons Attribution 4.0 license \cite{wang2024zenodo}. The data article is \cite{wang2025scidata}. Code for the protocol is at \url{https://github.com/tianyi-star/2d_cattle} under the Apache License 2.0. The files read for Section~\ref{sec:results} are \texttt{results/metrics.json}, \texttt{results/metrics.md}, \texttt{results/accuracy\_curves.json} and \texttt{results/accuracy\_curves.md} in that repository. No new animal data were created. Trained weights are not deposited.
+\funding{This research was funded by the Songshan Laboratory, grant number 241110210200, and by the Major Science and Technology Special Project of Henan Province, grant number 221100210600. \placeholder{AUTHOR: state who funded the APC.}}
 
-\section*{Acknowledgments}
-Yaowu Wang and colleagues acquired the aerial imagery and released it. This study did not collect it. During the preparation of this manuscript, the author used a large language model in the Cursor cloud agent to draft and structure the text from the study protocol and the \texttt{results/} files. The author has reviewed and edited the output and takes full responsibility for the content of this publication. The model was not used to create recognition scores.
+\institutionalreview{Ethical review and approval were waived for this study because it is a secondary analysis of a publicly available image archive~\cite{wang2024zenodo,wang2025scidata}. No animals were handled, housed or subjected to any procedure by the author.}
 
-\section*{Conflicts of Interest}
-The author declares no conflict of interest. The funders had no role in the design of the study; in the collection, analyses, or interpretation of data; in the writing of the manuscript; or in the decision to publish the results.
+\informedconsent{Not applicable.}
 
-\begin{thebibliography}{9}
-\bibitem{andrew2021}
-Andrew, W.; Gao, J.; Mullan, S.; Campbell, N.; Dowsey, A.W.; Burghardt, T. Visual identification of individual Holstein-Friesian cattle via deep metric learning. \textit{Comput. Electron. Agric.} \textbf{2021}, \textit{185}, 106133. \url{https://doi.org/10.1016/j.compag.2021.106133}.
+\dataavailability{The images analysed in this study are openly available on Zenodo at \url{https://doi.org/10.5281/zenodo.13364663} under the Creative Commons Attribution 4.0 license~\cite{wang2024zenodo}. The code, configuration files, result files (\file{results/metrics.json}, \file{results/accuracy_curves.json}) and the script that draws Figures~\ref{fig:metrics}--\ref{fig:curves} are available at \url{https://github.com/tianyi-star/2d_cattle} under the Apache License 2.0. Trained model weights are not publicly deposited.}
 
-\bibitem{wang2025coat}
-Wang, Y.; M\"ucher, C.A.; Wang, K.; Wang, W.; Kooistra, L. Deep metric learning for individual cattle identification using coat patterns: Proposal for a best practice. \textit{Comput. Electron. Agric.} \textbf{2025}, \textit{238}, 110754. \url{https://doi.org/10.1016/j.compag.2025.110754}.
+\acknowledgments{The author thanks Yaowu Wang and colleagues for acquiring and openly releasing the UAV image archive used in this study. During the preparation of this manuscript, the author used a large language model in the Cursor cloud agent for the purposes of drafting and structuring the text and producing the figure script from the project's result files. The author has reviewed and edited the output and takes full responsibility for the content of this publication.}
 
-\bibitem{wang2024zenodo}
-Wang, Y. Dataset for Cattle Growth Monitoring in PLF Using UAV-Based LiDAR; Zenodo: Geneva, Switzerland, 2024. \url{https://doi.org/10.5281/zenodo.13364663}.
+\conflictsofinterest{The author declares no conflicts of interest. The funders had no role in the design of the study; in the collection, analyses, or interpretation of data; in the writing of the manuscript; or in the decision to publish the results.}
 
-\bibitem{wang2025scidata}
-Wang, Y.; Kooistra, L.; M\"ucher, S.; Wang, W. Integrated unmanned aerial vehicle-based LiDAR and RGB data for individual cattle growth monitoring in precision livestock farming. \textit{Sci. Data} \textbf{2025}, \textit{12}, 1318. \url{https://doi.org/10.1038/s41597-025-04783-6}.
+\abbreviations{Abbreviations}{
+The following abbreviations are used in this manuscript:
+\\
+\noindent
+\begin{tabular}{@{}ll}
+AP & Average precision \\
+mAP & Mean average precision \\
+PLF & Precision livestock farming \\
+ReID & Re-identification \\
+SAM & Segment Anything Model \\
+UAV & Uncrewed aerial vehicle \\
+ViT & Vision Transformer \\
+YOLO & You Only Look Once
+\end{tabular}
+}
 
-\bibitem{deng2019}
-Deng, J.; Guo, J.; Xue, N.; Zafeiriou, S. ArcFace: Additive angular margin loss for deep face recognition. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, Long Beach, CA, USA, 16--20 June 2019; pp. 4690--4699. \url{https://doi.org/10.1109/CVPR.2019.00482}.
+%=================================================================
+\begin{adjustwidth}{-\extralength}{0cm}
 
-\bibitem{dosovitskiy2021}
-Dosovitskiy, A.; Beyer, L.; Kolesnikov, A.; Weissenborn, D.; Zhai, X.; Unterthiner, T.; Dehghani, M.; Minderer, M.; Heigold, G.; Gelly, S.; et al. An image is worth 16x16 words: Transformers for image recognition at scale. In Proceedings of the International Conference on Learning Representations, Virtual, 3--7 May 2021.
+\reftitle{References}
+\bibliography{references}
 
-\bibitem{he2016}
-He, K.; Zhang, X.; Ren, S.; Sun, J. Deep residual learning for image recognition. In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition, Las Vegas, NV, USA, 27--30 June 2016; pp. 770--778. \url{https://doi.org/10.1109/CVPR.2016.90}.
-
-\bibitem{redmon2016}
-Redmon, J.; Divvala, S.; Girshick, R.; Farhadi, A. You only look once: Unified, real-time object detection. In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition, Las Vegas, NV, USA, 27--30 June 2016; pp. 779--788. \url{https://doi.org/10.1109/CVPR.2016.91}.
-
-\bibitem{kirillov2023}
-Kirillov, A.; Mintun, E.; Ravi, N.; Mao, H.; Rolland, C.; Gustafson, L.; Xiao, T.; Whitehead, S.; Berg, A.C.; Lo, W.-Y.; et al. Segment anything. In Proceedings of the IEEE/CVF International Conference on Computer Vision, Paris, France, 2--6 October 2023; pp. 4015--4026. \url{https://doi.org/10.1109/ICCV51070.2023.00371}.
-\end{thebibliography}
-
+\PublishersNote{}
+\end{adjustwidth}
 \end{document}
